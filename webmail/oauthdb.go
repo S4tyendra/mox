@@ -13,13 +13,13 @@ import (
 )
 
 type oauthClientRec struct {
-	ID        string `bstore:"unique"`
+	ID        string
 	Name      string
 	Redirects []string
 }
 
 type oauthGrantRec struct {
-	ID         string `bstore:"unique"`
+	ID         string
 	ClientID   string
 	ClientName string
 	Account    string `bstore:"index"`
@@ -31,7 +31,7 @@ type oauthGrantRec struct {
 }
 
 type oauthTokenRec struct {
-	Hash    string `bstore:"unique"`
+	Hash    string
 	GrantID string `bstore:"index"`
 	Refresh bool
 }
