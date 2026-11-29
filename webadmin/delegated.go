@@ -27,6 +27,7 @@ import (
 	"github.com/mjl-/mox/dns"
 	mox "github.com/mjl-/mox/mox-"
 	"github.com/mjl-/mox/smtp"
+	"github.com/mjl-/mox/smtplive"
 	"github.com/mjl-/mox/store"
 	"github.com/mjl-/mox/webauth"
 	"github.com/mjl-/mox/webauthn"
@@ -723,4 +724,26 @@ func (Admin) T2PasskeyRemove(ctx context.Context, credentialID string) {
 	xcheckf(ctx, err, "remove passkey")
 	audit(ctx, "self.passkey.remove", "%s", credentialID)
 	pkglog.WithContext(ctx).Info("admin passkey removed", slog.String("admin", u.Name))
+}
+
+// LiveResult is returned by LiveConnections.
+type LiveResult struct {
+	Events    []smtplive.Event
+	Last      int64 // Pass as "after" in the next call.
+	GeoLoaded bool  // Whether the IP-to-country database is loaded.
+}
+
+// LiveConnections returns recent SMTP connection events with ID after "after".
+// If there are none, it waits up to 25 seconds for new events. For the live
+// connection map.
+func (Admin) LiveConnections(ctx context.Context, after int64) LiveResult {
+	xsuper(ctx)
+	smtplive.Enable()
+	wait := 25 * time.Second
+	if after <= 0 {
+		wait = 0
+	}
+	l, last := smtplive.Events(ctx, after, wait)
+	loaded, _ := smtplive.GeoStatus()
+	return LiveResult{l, last, loaded}
 }

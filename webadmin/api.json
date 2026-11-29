@@ -2772,6 +2772,26 @@
 				}
 			],
 			"Returns": []
+		},
+		{
+			"Name": "LiveConnections",
+			"Docs": "LiveConnections returns recent SMTP connection events with ID after \"after\".\nIf there are none, it waits up to 25 seconds for new events. For the live\nconnection map.",
+			"Params": [
+				{
+					"Name": "after",
+					"Typewords": [
+						"int64"
+					]
+				}
+			],
+			"Returns": [
+				{
+					"Name": "r0",
+					"Typewords": [
+						"LiveResult"
+					]
+				}
+			]
 		}
 	],
 	"Sections": [],
@@ -8555,6 +8575,229 @@
 				{
 					"Name": "LastUsed",
 					"Docs": "",
+					"Typewords": [
+						"string"
+					]
+				}
+			]
+		},
+		{
+			"Name": "LiveResult",
+			"Docs": "LiveResult is returned by LiveConnections.",
+			"Fields": [
+				{
+					"Name": "Events",
+					"Docs": "",
+					"Typewords": [
+						"[]",
+						"LiveEvent"
+					]
+				},
+				{
+					"Name": "Last",
+					"Docs": "Pass as \"after\" in the next call.",
+					"Typewords": [
+						"int64"
+					]
+				},
+				{
+					"Name": "GeoLoaded",
+					"Docs": "Whether the IP-to-country database is loaded.",
+					"Typewords": [
+						"bool"
+					]
+				}
+			]
+		},
+		{
+			"Name": "LiveEvent",
+			"Docs": "Event is a change to a connection.",
+			"Fields": [
+				{
+					"Name": "ID",
+					"Docs": "",
+					"Typewords": [
+						"int64"
+					]
+				},
+				{
+					"Name": "Kind",
+					"Docs": "\"open\", \"update\", \"close\".",
+					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "Conn",
+					"Docs": "",
+					"Typewords": [
+						"LiveConn"
+					]
+				}
+			]
+		},
+		{
+			"Name": "LiveConn",
+			"Docs": "Conn is a snapshot of an SMTP connection.",
+			"Fields": [
+				{
+					"Name": "Cid",
+					"Docs": "",
+					"Typewords": [
+						"int64"
+					]
+				},
+				{
+					"Name": "Start",
+					"Docs": "",
+					"Typewords": [
+						"timestamp"
+					]
+				},
+				{
+					"Name": "End",
+					"Docs": "Zero while connection is open.",
+					"Typewords": [
+						"timestamp"
+					]
+				},
+				{
+					"Name": "Submission",
+					"Docs": "",
+					"Typewords": [
+						"bool"
+					]
+				},
+				{
+					"Name": "RemoteIP",
+					"Docs": "",
+					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "LocalIP",
+					"Docs": "",
+					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "Country",
+					"Docs": "ISO 3166 alpha-2, empty if unknown/private.",
+					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "LocalCountry",
+					"Docs": "",
+					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "Hello",
+					"Docs": "",
+					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "TLS",
+					"Docs": "",
+					"Typewords": [
+						"bool"
+					]
+				},
+				{
+					"Name": "Username",
+					"Docs": "",
+					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "MailFrom",
+					"Docs": "",
+					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "Rcpts",
+					"Docs": "",
+					"Typewords": [
+						"[]",
+						"string"
+					]
+				},
+				{
+					"Name": "Delivered",
+					"Docs": "Successful DATA transactions.",
+					"Typewords": [
+						"int32"
+					]
+				},
+				{
+					"Name": "Rejected",
+					"Docs": "Number of 4xx/5xx responses.",
+					"Typewords": [
+						"int32"
+					]
+				},
+				{
+					"Name": "LastCmd",
+					"Docs": "Last command with a response.",
+					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "LastCode",
+					"Docs": "",
+					"Typewords": [
+						"int32"
+					]
+				},
+				{
+					"Name": "LastError",
+					"Docs": "Last 4xx/5xx response.",
+					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "SPF",
+					"Docs": "",
+					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "DKIM",
+					"Docs": "",
+					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "DMARC",
+					"Docs": "",
+					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "IPRev",
+					"Docs": "",
+					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "CloseError",
+					"Docs": "Reason the connection ended abnormally, if any.",
 					"Typewords": [
 						"string"
 					]

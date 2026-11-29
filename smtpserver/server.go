@@ -57,6 +57,7 @@ import (
 	"github.com/mjl-/mox/ratelimit"
 	"github.com/mjl-/mox/scram"
 	"github.com/mjl-/mox/smtp"
+	"github.com/mjl-/mox/smtplive"
 	"github.com/mjl-/mox/spf"
 	"github.com/mjl-/mox/store"
 	"github.com/mjl-/mox/tlsrpt"
@@ -378,6 +379,8 @@ type conn struct {
 	msgSMTPUTF8          bool      // Whether message requires SMTPUTF8 (non-ASCII headers). Re-evaluated after whole message is received.
 	msgSMTPUTF8Addr      bool      // Whether envelope addresses contain non-ASCII characters (cannot be downgraded).
 	recipients           []recipient
+
+	live *smtplive.Tracker // For the live connection map in the admin interface.
 }
 
 type rcptAccount struct {
@@ -804,6 +807,7 @@ func (c *conn) xbwritecodeline(code int, secode string, msg string, err error) {
 		ecode = fmt.Sprintf("%d.%s", code/100, secode)
 	}
 	metricCommands.WithLabelValues(c.kind(), c.cmd, fmt.Sprintf("%d", code), ecode).Observe(float64(time.Since(c.cmdStart)) / float64(time.Second))
+	c.liveUpdate(code, msg)
 	c.log.Debugx("smtp command result", err,
 		slog.String("kind", c.kind()),
 		slog.String("cmd", c.cmd),
@@ -835,6 +839,38 @@ func (c *conn) xbwritecodeline(code int, secode string, msg string, err error) {
 		}
 		c.xbwritelinef("%d%s%s%s%s", code, spdash, ecode, sep, line)
 	}
+}
+
+// liveUpdate updates the live connection map after a response.
+func (c *conn) liveUpdate(code int, msg string) {
+	c.live.Update(func(l *smtplive.Conn) {
+		l.LastCmd = c.cmd
+		l.LastCode = code
+		l.TLS = c.tls
+		if !c.hello.IsZero() {
+			l.Hello = c.hello.String()
+		}
+		l.Username = c.username
+		if c.mailFrom != nil {
+			l.MailFrom = c.mailFrom.String()
+		}
+		if c.cmd == "rcpt" && code/100 == 2 && len(c.recipients) > 0 && len(l.Rcpts) < 25 {
+			r := c.recipients[len(c.recipients)-1].Addr.String()
+			if !slices.Contains(l.Rcpts, r) {
+				l.Rcpts = append(l.Rcpts, r)
+			}
+		}
+		if c.cmd == "data" && code/100 == 2 {
+			l.Delivered++
+		}
+		if code >= 400 {
+			l.Rejected++
+			if len(msg) > 300 {
+				msg = msg[:300] + "..."
+			}
+			l.LastError = fmt.Sprintf("%d %s", code, msg)
+		}
+	})
 }
 
 // Buffered-write a formatted response line to connection.
@@ -932,6 +968,7 @@ func serve(listenerName string, cid int64, hostname dns.Domain, tlsConfig *tls.C
 	c.xbw = bufio.NewWriter(c.xtw)
 
 	metricConnection.WithLabelValues(c.kind()).Inc()
+	c.live = smtplive.Open(cid, submission, remoteIP, localIP)
 	c.log.Info("new connection",
 		slog.Any("remote", c.conn.RemoteAddr()),
 		slog.Any("local", c.conn.LocalAddr()),
@@ -953,10 +990,13 @@ func serve(listenerName string, cid int64, hostname dns.Domain, tlsConfig *tls.C
 
 		x := recover()
 		if x == nil || x == cleanClose {
+			c.live.Close("")
 			c.log.Info("connection closed")
 		} else if err, ok := x.(error); ok && isClosed(err) {
+			c.live.Close(err.Error())
 			c.log.Infox("connection closed", err)
 		} else {
+			c.live.Close("internal error")
 			c.log.Error("unhandled panic", slog.Any("err", x))
 			debug.PrintStack()
 			metrics.PanicInc(metrics.Smtpserver)
@@ -2985,6 +3025,18 @@ func (c *conn) deliver(ctx context.Context, recvHdrFor func(string) string, msgW
 		// todo future: consider enforcing an spf (soft)fail if there is no dmarc policy or the dmarc policy is none. ../rfc/7489:1507
 	}
 	c.log.Debug("dmarc verification", slog.Any("result", dmarcResult.Status), slog.Any("domain", msgFrom.Domain))
+	c.live.Set(func(l *smtplive.Conn) {
+		l.SPF = string(receivedSPF.Result)
+		l.DKIM = string(dkim.StatusNone)
+		for _, r := range dkimResults {
+			l.DKIM = string(r.Status)
+			if r.Status == dkim.StatusPass {
+				break
+			}
+		}
+		l.DMARC = string(dmarcResult.Status)
+		l.IPRev = string(iprevStatus)
+	})
 
 	// Prepare for analyzing content, calculating reputation.
 	ipmasked1, ipmasked2, ipmasked3 := ipmasked(c.remoteIP)

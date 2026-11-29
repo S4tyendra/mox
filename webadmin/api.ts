@@ -1168,6 +1168,47 @@ export interface AdminPasskey {
 	LastUsed: string
 }
 
+// LiveResult is returned by LiveConnections.
+export interface LiveResult {
+	Events?: LiveEvent[] | null
+	Last: number  // Pass as "after" in the next call.
+	GeoLoaded: boolean  // Whether the IP-to-country database is loaded.
+}
+
+// Event is a change to a connection.
+export interface LiveEvent {
+	ID: number
+	Kind: string  // "open", "update", "close".
+	Conn: LiveConn
+}
+
+// Conn is a snapshot of an SMTP connection.
+export interface LiveConn {
+	Cid: number
+	Start: Date
+	End: Date  // Zero while connection is open.
+	Submission: boolean
+	RemoteIP: string
+	LocalIP: string
+	Country: string  // ISO 3166 alpha-2, empty if unknown/private.
+	LocalCountry: string
+	Hello: string
+	TLS: boolean
+	Username: string
+	MailFrom: string
+	Rcpts?: string[] | null
+	Delivered: number  // Successful DATA transactions.
+	Rejected: number  // Number of 4xx/5xx responses.
+	LastCmd: string  // Last command with a response.
+	LastCode: number
+	LastError: string  // Last 4xx/5xx response.
+	SPF: string
+	DKIM: string
+	DMARC: string
+	IPRev: string
+	CloseError: string  // Reason the connection ended abnormally, if any.
+}
+
 export type CSRFToken = string
 
 // Policy as used in DMARC DNS record for "p=" or "sp=".
@@ -1225,7 +1266,7 @@ export enum AuthResult {
 	AuthAborted = "aborted",
 }
 
-export const structTypes: {[typename: string]: boolean} = {"Account":true,"Address":true,"AddressAlias":true,"AdminAudit":true,"AdminPasskey":true,"AdminPasskeyBegin":true,"AdminSelf":true,"AdminUserInfo":true,"Alias":true,"AliasAddress":true,"AuthResults":true,"AutoconfCheckResult":true,"AutodiscoverCheckResult":true,"AutodiscoverSRV":true,"AutomaticJunkFlags":true,"Canonicalization":true,"CheckResult":true,"ClientConfigs":true,"ClientConfigsEntry":true,"ConfigDomain":true,"DANECheckResult":true,"DKIM":true,"DKIMAuthResult":true,"DKIMCheckResult":true,"DKIMRecord":true,"DMARC":true,"DMARCCheckResult":true,"DMARCRecord":true,"DMARCSummary":true,"DNSSECResult":true,"DateRange":true,"Destination":true,"Directive":true,"Domain":true,"DomainFeedback":true,"Dynamic":true,"Evaluation":true,"EvaluationStat":true,"Extension":true,"FailureDetails":true,"Filter":true,"HoldRule":true,"Hook":true,"HookFilter":true,"HookResult":true,"HookRetired":true,"HookRetiredFilter":true,"HookRetiredSort":true,"HookSort":true,"IPDomain":true,"IPRevCheckResult":true,"Identifiers":true,"IncomingWebhook":true,"JunkFilter":true,"LoginAttempt":true,"MTASTS":true,"MTASTSCheckResult":true,"MTASTSRecord":true,"MX":true,"MXCheckResult":true,"Modifier":true,"Msg":true,"MsgResult":true,"MsgRetired":true,"OutgoingWebhook":true,"Pair":true,"Policy":true,"PolicyEvaluated":true,"PolicyOverrideReason":true,"PolicyPublished":true,"PolicyRecord":true,"Record":true,"Report":true,"ReportMetadata":true,"ReportRecord":true,"Result":true,"ResultPolicy":true,"RetiredFilter":true,"RetiredSort":true,"Reverse":true,"Route":true,"Row":true,"Ruleset":true,"SMTPAuth":true,"SPFAuthResult":true,"SPFCheckResult":true,"SPFRecord":true,"SRV":true,"SRVConfCheckResult":true,"STSMX":true,"Selector":true,"Sort":true,"SubjectPass":true,"Summary":true,"SuppressAddress":true,"T2Account":true,"T2Domain":true,"TLSCheckResult":true,"TLSPublicKey":true,"TLSRPT":true,"TLSRPTCheckResult":true,"TLSRPTDateRange":true,"TLSRPTRecord":true,"TLSRPTSummary":true,"TLSRPTSuppressAddress":true,"TLSReportRecord":true,"TLSResult":true,"Transport":true,"TransportDirect":true,"TransportFail":true,"TransportSMTP":true,"TransportSocks":true,"URI":true,"WebForward":true,"WebHandler":true,"WebInternal":true,"WebRedirect":true,"WebStatic":true,"WebserverConfig":true}
+export const structTypes: {[typename: string]: boolean} = {"Account":true,"Address":true,"AddressAlias":true,"AdminAudit":true,"AdminPasskey":true,"AdminPasskeyBegin":true,"AdminSelf":true,"AdminUserInfo":true,"Alias":true,"AliasAddress":true,"AuthResults":true,"AutoconfCheckResult":true,"AutodiscoverCheckResult":true,"AutodiscoverSRV":true,"AutomaticJunkFlags":true,"Canonicalization":true,"CheckResult":true,"ClientConfigs":true,"ClientConfigsEntry":true,"ConfigDomain":true,"DANECheckResult":true,"DKIM":true,"DKIMAuthResult":true,"DKIMCheckResult":true,"DKIMRecord":true,"DMARC":true,"DMARCCheckResult":true,"DMARCRecord":true,"DMARCSummary":true,"DNSSECResult":true,"DateRange":true,"Destination":true,"Directive":true,"Domain":true,"DomainFeedback":true,"Dynamic":true,"Evaluation":true,"EvaluationStat":true,"Extension":true,"FailureDetails":true,"Filter":true,"HoldRule":true,"Hook":true,"HookFilter":true,"HookResult":true,"HookRetired":true,"HookRetiredFilter":true,"HookRetiredSort":true,"HookSort":true,"IPDomain":true,"IPRevCheckResult":true,"Identifiers":true,"IncomingWebhook":true,"JunkFilter":true,"LiveConn":true,"LiveEvent":true,"LiveResult":true,"LoginAttempt":true,"MTASTS":true,"MTASTSCheckResult":true,"MTASTSRecord":true,"MX":true,"MXCheckResult":true,"Modifier":true,"Msg":true,"MsgResult":true,"MsgRetired":true,"OutgoingWebhook":true,"Pair":true,"Policy":true,"PolicyEvaluated":true,"PolicyOverrideReason":true,"PolicyPublished":true,"PolicyRecord":true,"Record":true,"Report":true,"ReportMetadata":true,"ReportRecord":true,"Result":true,"ResultPolicy":true,"RetiredFilter":true,"RetiredSort":true,"Reverse":true,"Route":true,"Row":true,"Ruleset":true,"SMTPAuth":true,"SPFAuthResult":true,"SPFCheckResult":true,"SPFRecord":true,"SRV":true,"SRVConfCheckResult":true,"STSMX":true,"Selector":true,"Sort":true,"SubjectPass":true,"Summary":true,"SuppressAddress":true,"T2Account":true,"T2Domain":true,"TLSCheckResult":true,"TLSPublicKey":true,"TLSRPT":true,"TLSRPTCheckResult":true,"TLSRPTDateRange":true,"TLSRPTRecord":true,"TLSRPTSummary":true,"TLSRPTSuppressAddress":true,"TLSReportRecord":true,"TLSResult":true,"Transport":true,"TransportDirect":true,"TransportFail":true,"TransportSMTP":true,"TransportSocks":true,"URI":true,"WebForward":true,"WebHandler":true,"WebInternal":true,"WebRedirect":true,"WebStatic":true,"WebserverConfig":true}
 export const stringsTypes: {[typename: string]: boolean} = {"Align":true,"AuthResult":true,"CSRFToken":true,"DMARCPolicy":true,"IP":true,"Localpart":true,"Mode":true,"RUA":true}
 export const intsTypes: {[typename: string]: boolean} = {}
 export const types: TypenameMap = {
@@ -1348,6 +1389,9 @@ export const types: TypenameMap = {
 	"T2Account": {"Name":"T2Account","Docs":"","Fields":[{"Name":"Name","Docs":"","Typewords":["string"]},{"Name":"Addresses","Docs":"","Typewords":["[]","string"]},{"Name":"LoginDisabled","Docs":"","Typewords":["string"]},{"Name":"RejectSenders","Docs":"","Typewords":["[]","string"]},{"Name":"DiskUsage","Docs":"","Typewords":["int64"]},{"Name":"Quota","Docs":"","Typewords":["int64"]}]},
 	"AdminPasskeyBegin": {"Name":"AdminPasskeyBegin","Docs":"","Fields":[{"Name":"ChallengeID","Docs":"","Typewords":["string"]},{"Name":"Options","Docs":"","Typewords":["{}","any"]}]},
 	"AdminPasskey": {"Name":"AdminPasskey","Docs":"","Fields":[{"Name":"CredentialID","Docs":"","Typewords":["string"]},{"Name":"Name","Docs":"","Typewords":["string"]},{"Name":"Created","Docs":"","Typewords":["string"]},{"Name":"LastUsed","Docs":"","Typewords":["string"]}]},
+	"LiveResult": {"Name":"LiveResult","Docs":"","Fields":[{"Name":"Events","Docs":"","Typewords":["[]","LiveEvent"]},{"Name":"Last","Docs":"","Typewords":["int64"]},{"Name":"GeoLoaded","Docs":"","Typewords":["bool"]}]},
+	"LiveEvent": {"Name":"LiveEvent","Docs":"","Fields":[{"Name":"ID","Docs":"","Typewords":["int64"]},{"Name":"Kind","Docs":"","Typewords":["string"]},{"Name":"Conn","Docs":"","Typewords":["LiveConn"]}]},
+	"LiveConn": {"Name":"LiveConn","Docs":"","Fields":[{"Name":"Cid","Docs":"","Typewords":["int64"]},{"Name":"Start","Docs":"","Typewords":["timestamp"]},{"Name":"End","Docs":"","Typewords":["timestamp"]},{"Name":"Submission","Docs":"","Typewords":["bool"]},{"Name":"RemoteIP","Docs":"","Typewords":["string"]},{"Name":"LocalIP","Docs":"","Typewords":["string"]},{"Name":"Country","Docs":"","Typewords":["string"]},{"Name":"LocalCountry","Docs":"","Typewords":["string"]},{"Name":"Hello","Docs":"","Typewords":["string"]},{"Name":"TLS","Docs":"","Typewords":["bool"]},{"Name":"Username","Docs":"","Typewords":["string"]},{"Name":"MailFrom","Docs":"","Typewords":["string"]},{"Name":"Rcpts","Docs":"","Typewords":["[]","string"]},{"Name":"Delivered","Docs":"","Typewords":["int32"]},{"Name":"Rejected","Docs":"","Typewords":["int32"]},{"Name":"LastCmd","Docs":"","Typewords":["string"]},{"Name":"LastCode","Docs":"","Typewords":["int32"]},{"Name":"LastError","Docs":"","Typewords":["string"]},{"Name":"SPF","Docs":"","Typewords":["string"]},{"Name":"DKIM","Docs":"","Typewords":["string"]},{"Name":"DMARC","Docs":"","Typewords":["string"]},{"Name":"IPRev","Docs":"","Typewords":["string"]},{"Name":"CloseError","Docs":"","Typewords":["string"]}]},
 	"CSRFToken": {"Name":"CSRFToken","Docs":"","Values":null},
 	"DMARCPolicy": {"Name":"DMARCPolicy","Docs":"","Values":[{"Name":"PolicyEmpty","Value":"","Docs":""},{"Name":"PolicyNone","Value":"none","Docs":""},{"Name":"PolicyQuarantine","Value":"quarantine","Docs":""},{"Name":"PolicyReject","Value":"reject","Docs":""}]},
 	"Align": {"Name":"Align","Docs":"","Values":[{"Name":"AlignStrict","Value":"s","Docs":""},{"Name":"AlignRelaxed","Value":"r","Docs":""}]},
@@ -1478,6 +1522,9 @@ export const parser = {
 	T2Account: (v: any) => parse("T2Account", v) as T2Account,
 	AdminPasskeyBegin: (v: any) => parse("AdminPasskeyBegin", v) as AdminPasskeyBegin,
 	AdminPasskey: (v: any) => parse("AdminPasskey", v) as AdminPasskey,
+	LiveResult: (v: any) => parse("LiveResult", v) as LiveResult,
+	LiveEvent: (v: any) => parse("LiveEvent", v) as LiveEvent,
+	LiveConn: (v: any) => parse("LiveConn", v) as LiveConn,
 	CSRFToken: (v: any) => parse("CSRFToken", v) as CSRFToken,
 	DMARCPolicy: (v: any) => parse("DMARCPolicy", v) as DMARCPolicy,
 	Align: (v: any) => parse("Align", v) as Align,
@@ -2720,6 +2767,17 @@ export class Client {
 		const returnTypes: string[][] = []
 		const params: any[] = [credentialID]
 		return await _sherpaCall(this.baseURL, this.authState, { ...this.options }, paramTypes, returnTypes, fn, params) as void
+	}
+
+	// LiveConnections returns recent SMTP connection events with ID after "after".
+	// If there are none, it waits up to 25 seconds for new events. For the live
+	// connection map.
+	async LiveConnections(after: number): Promise<LiveResult> {
+		const fn: string = "LiveConnections"
+		const paramTypes: string[][] = [["int64"]]
+		const returnTypes: string[][] = [["LiveResult"]]
+		const params: any[] = [after]
+		return await _sherpaCall(this.baseURL, this.authState, { ...this.options }, paramTypes, returnTypes, fn, params) as LiveResult
 	}
 }
 
