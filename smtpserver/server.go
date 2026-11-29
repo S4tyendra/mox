@@ -2023,6 +2023,9 @@ func (c *conn) cmdRcpt(p *parser) {
 			c.recipients = append(c.recipients, recipient{fpath, nil, &rcptAlias{*alias, canonical}})
 		} else if dest.SMTPError != "" {
 			xsmtpServerErrorf(codes{dest.SMTPErrorCode, dest.SMTPErrorSecode}, "%s", dest.SMTPErrorMsg)
+		} else if !c.submission && senderDomainRejected(accountName, c.mailFrom.IPDomain.Domain) {
+			c.log.Info("refusing recipient for blocked sender domain", slog.Any("mailfrom", c.mailFrom), slog.Any("rcptto", fpath))
+			xsmtpUserErrorf(smtp.C550MailboxUnavail, smtp.SePol7DeliveryUnauth1, "not accepting mail from this sender")
 		} else {
 			c.recipients = append(c.recipients, recipient{fpath, &rcptAccount{accountName, dest, canonical}, nil})
 		}
@@ -3143,6 +3146,14 @@ func (c *conn) deliver(ctx context.Context, recvHdrFor func(string) string, msgW
 			return
 		}
 
+		// Blocked sender domains (MAIL FROM or From-header): refuse without storing anything.
+		if rcpt.Account != nil && senderDomainRejected(rcpt.Account.AccountName, msgFrom.Domain, c.mailFrom.IPDomain.Domain) {
+			log.Info("incoming message refused for blocked sender domain", slog.Any("msgfrom", msgFrom))
+			metricDelivery.WithLabelValues("reject", "blockedsender").Inc()
+			addError(rcpt, smtp.C550MailboxUnavail, smtp.SePol7DeliveryUnauth1, true, "not accepting mail from this sender")
+			return
+		}
+
 		// la holds all analysis, and message preparation, for all accounts (multiple for
 		// aliases). Each has an open account that we we close on return.
 		var la []analysis
@@ -3722,6 +3733,28 @@ func (c *conn) deliver(ctx context.Context, recvHdrFor func(string) string, msgW
 	c.transactionBad-- // Compensate for early earlier pessimistic increase.
 	c.rset()
 	c.xwritecodeline(smtp.C250Completed, smtp.SeMailbox2Other0, "it is done", nil)
+}
+
+// senderDomainRejected returns whether any of the domains is (a subdomain of) a
+// domain in the account's RejectSenderDomains.
+func senderDomainRejected(accountName string, domains ...dns.Domain) bool {
+	acc, ok := mox.Conf.Account(accountName)
+	if !ok || len(acc.RejectSenderDomains) == 0 {
+		return false
+	}
+	for _, d := range domains {
+		if d.IsZero() {
+			continue
+		}
+		name := strings.ToLower(d.ASCII)
+		for _, b := range acc.RejectSenderDomains {
+			b = strings.ToLower(strings.Trim(strings.TrimSpace(b), "."))
+			if b != "" && (name == b || strings.HasSuffix(name, "."+b)) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // Return whether msgFrom address is allowed to send a message to alias.
