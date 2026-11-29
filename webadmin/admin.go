@@ -25,7 +25,6 @@ import (
 	"net/http"
 	"net/url"
 	"os"
-	"path"
 	"reflect"
 	"runtime"
 	"runtime/debug"
@@ -151,7 +150,7 @@ func handle(apiHandler http.Handler, isForwarded bool, w http.ResponseWriter, r 
 	}
 	// Client-side routes of the admin SPA (e.g. /t2/accounts, /domains/x) get the
 	// app shell, so deep links and reloads work.
-	if (r.Method == "GET" || r.Method == "HEAD") && !strings.HasPrefix(r.URL.Path, "/api/") && r.URL.Path != "/licenses.txt" && !strings.Contains(path.Base(r.URL.Path), ".") {
+	if (r.Method == "GET" || r.Method == "HEAD") && !strings.HasPrefix(r.URL.Path, "/api/") && r.URL.Path != "/licenses.txt" {
 		r2 := r.Clone(r.Context())
 		r2.URL.Path = "/"
 		ui.Serve(w, r2)
