@@ -701,6 +701,19 @@ func (Account) RejectsSave(ctx context.Context, mailbox string, keep bool) {
 	xcheckf(ctx, err, "saving account rejects settings")
 }
 
+// RejectSendersSave sets the blocked senders: domains (including subdomains) or
+// full email addresses. Incoming mail from them is refused, nothing is stored.
+func (Account) RejectSendersSave(ctx context.Context, senders []string) {
+	reqInfo := ctx.Value(requestInfoCtxKey).(requestInfo)
+	l, err := mox.NormalizeSenderList(senders)
+	xcheckuserf(ctx, err, "blocked senders")
+	err = admin.AccountSave(ctx, reqInfo.AccountName, func(acc *config.Account) {
+		acc.RejectSenders = l
+		acc.RejectSenderDomains = nil
+	})
+	xcheckf(ctx, err, "saving blocked senders")
+}
+
 // IntroboxSave saves the mailbox for messages from senders with no established
 // reputation, creating it if it does not exist. The mailbox cannot be Inbox and
 // must be different from RejectsMailbox. If empty, the introbox is disabled.

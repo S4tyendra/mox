@@ -32,6 +32,7 @@ type adminSession struct {
 	sessionToken store.SessionToken
 	csrfToken    store.CSRFToken
 	expires      time.Time
+	admin        string // Empty for super admin, otherwise name of delegated admin.
 }
 
 type adminSessionAuth struct {
@@ -40,6 +41,19 @@ type adminSessionAuth struct {
 }
 
 func (a *adminSessionAuth) login(ctx context.Context, log mlog.Log, username, password string) (valid, disabled bool, name string, rerr error) {
+	if username != "" {
+		u, err := store.AdminUserVerify(ctx, username, password)
+		if err == store.ErrAdminUnknown {
+			return false, false, "", nil
+		} else if err != nil {
+			return false, false, "", err
+		}
+		if u.Disabled {
+			return false, true, u.Name, fmt.Errorf("admin login is disabled")
+		}
+		return true, false, u.Name, nil
+	}
+
 	a.Lock()
 	defer a.Unlock()
 
@@ -58,7 +72,7 @@ func (a *adminSessionAuth) login(ctx context.Context, log mlog.Log, username, pa
 		return false, false, "", nil
 	}
 
-	return true, false, "(admin)", nil
+	return true, false, "", nil
 }
 
 func (a *adminSessionAuth) add(ctx context.Context, log mlog.Log, accountName string, loginAddress string) (sessionToken store.SessionToken, csrfToken store.CSRFToken, rerr error) {
@@ -72,8 +86,8 @@ func (a *adminSessionAuth) add(ctx context.Context, log mlog.Log, accountName st
 		}
 	}
 
-	// Ensure we have at most 10 sessions.
-	if len(a.sessions) > 10 {
+	// Ensure we have at most 100 sessions.
+	if len(a.sessions) > 100 {
 		var oldest *store.SessionToken
 		for _, s := range a.sessions {
 			if oldest == nil || s.expires.Before(a.sessions[*oldest].expires) {
@@ -91,7 +105,7 @@ func (a *adminSessionAuth) add(ctx context.Context, log mlog.Log, accountName st
 	csrfToken = store.CSRFToken(base64.RawURLEncoding.EncodeToString(csrfData[:]))
 
 	// Register session.
-	a.sessions[sessionToken] = adminSession{sessionToken, csrfToken, time.Now().Add(adminSessionLifetime)}
+	a.sessions[sessionToken] = adminSession{sessionToken, csrfToken, time.Now().Add(adminSessionLifetime), accountName}
 	return sessionToken, csrfToken, nil
 }
 
@@ -101,11 +115,20 @@ func (a *adminSessionAuth) use(ctx context.Context, log mlog.Log, accountName st
 
 	s, ok := a.sessions[sessionToken]
 	if !ok {
-		return "", fmt.Errorf("unknown session (due to server restart or 10 new admin sessions)")
+		return "", fmt.Errorf("unknown session (due to server restart or many new admin sessions)")
+	} else if s.admin != accountName {
+		return "", fmt.Errorf("session does not match admin")
 	} else if time.Until(s.expires) < 0 {
 		return "", fmt.Errorf("session expired (after 12 hours inactivity)")
 	} else if csrfToken != "" && csrfToken != s.csrfToken {
 		return "", fmt.Errorf("mismatch between csrf and session tokens")
+	}
+	if s.admin != "" {
+		u, err := store.AdminUserGet(ctx, s.admin)
+		if err != nil || u.Disabled {
+			delete(a.sessions, sessionToken)
+			return "", fmt.Errorf("admin removed or disabled")
+		}
 	}
 	s.expires = time.Now().Add(adminSessionLifetime)
 	a.sessions[sessionToken] = s
@@ -116,7 +139,7 @@ func (a *adminSessionAuth) remove(ctx context.Context, log mlog.Log, accountName
 	a.Lock()
 	defer a.Unlock()
 
-	if _, ok := a.sessions[sessionToken]; !ok {
+	if s, ok := a.sessions[sessionToken]; !ok || s.admin != accountName {
 		return fmt.Errorf("unknown session")
 	}
 	delete(a.sessions, sessionToken)

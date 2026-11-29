@@ -326,6 +326,35 @@ func Login(ctx context.Context, log mlog.Log, sessionAuth SessionAuth, kind, coo
 // LoginVerified creates a session for an already authenticated account (e.g. passkey)
 // and sets the session cookie. loginToken cookie must match, same as Login.
 func LoginVerified(ctx context.Context, log mlog.Log, sessionAuth SessionAuth, kind, cookiePath string, isForwarded bool, w http.ResponseWriter, r *http.Request, loginToken, accountName, loginAddress, authMech string) (store.CSRFToken, error) {
+	return loginVerified(ctx, log, sessionAuth, kind, cookiePath, isForwarded, w, r, loginToken, accountName, loginAddress, authMech, func() (bool, error) {
+		acc, err := store.OpenAccount(log, accountName, true)
+		if err != nil && errors.Is(err, store.ErrLoginDisabled) {
+			return true, err
+		} else if err != nil {
+			return false, fmt.Errorf("opening account: %v", err)
+		}
+		err = acc.Close()
+		log.Check(err, "closing account after passkey login")
+		return false, nil
+	})
+}
+
+// AdminLoginVerified creates an admin session for a delegated admin that has
+// already been authenticated, e.g. with a passkey.
+func AdminLoginVerified(ctx context.Context, log mlog.Log, cookiePath string, isForwarded bool, w http.ResponseWriter, r *http.Request, loginToken, adminName, authMech string) (store.CSRFToken, error) {
+	return loginVerified(ctx, log, Admin, "webadmin", cookiePath, isForwarded, w, r, loginToken, adminName, adminName, authMech, func() (bool, error) {
+		u, err := store.AdminUserGet(ctx, adminName)
+		if err != nil {
+			return false, err
+		}
+		if u.Disabled {
+			return true, fmt.Errorf("admin login is disabled")
+		}
+		return false, nil
+	})
+}
+
+func loginVerified(ctx context.Context, log mlog.Log, sessionAuth SessionAuth, kind, cookiePath string, isForwarded bool, w http.ResponseWriter, r *http.Request, loginToken, accountName, loginAddress, authMech string, check func() (disabled bool, err error)) (store.CSRFToken, error) {
 	loginCookie, _ := r.Cookie(kind + "login")
 	if loginCookie == nil || loginCookie.Value != loginToken {
 		msg := "missing login token cookie"
@@ -349,16 +378,13 @@ func LoginVerified(ctx context.Context, log mlog.Log, sessionAuth SessionAuth, k
 	defer func() {
 		store.LoginAttemptAdd(context.Background(), log, la)
 	}()
-	acc, err := store.OpenAccount(log, accountName, true)
-	if err != nil && errors.Is(err, store.ErrLoginDisabled) {
+	if disabled, err := check(); disabled {
 		la.Result = store.AuthLoginDisabled
 		return "", &sherpa.Error{Code: "user:loginFailed", Message: err.Error()}
 	} else if err != nil {
 		la.Result = store.AuthError
-		return "", fmt.Errorf("opening account: %v", err)
+		return "", err
 	}
-	err = acc.Close()
-	log.Check(err, "closing account after passkey login")
 	la.Result = store.AuthSuccess
 	mox.LimiterFailedAuth.Reset(ip, start)
 	sessionToken, csrfToken, err := sessionAuth.add(ctx, log, accountName, loginAddress)

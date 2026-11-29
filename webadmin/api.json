@@ -2169,6 +2169,609 @@
 					]
 				}
 			]
+		},
+		{
+			"Name": "LoginUser",
+			"Docs": "LoginUser logs in a super admin (empty username) or delegated admin.",
+			"Params": [
+				{
+					"Name": "loginToken",
+					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "username",
+					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "password",
+					"Typewords": [
+						"string"
+					]
+				}
+			],
+			"Returns": [
+				{
+					"Name": "r0",
+					"Typewords": [
+						"CSRFToken"
+					]
+				}
+			]
+		},
+		{
+			"Name": "Self",
+			"Docs": "Self returns information about the logged in admin.",
+			"Params": [],
+			"Returns": [
+				{
+					"Name": "r0",
+					"Typewords": [
+						"AdminSelf"
+					]
+				}
+			]
+		},
+		{
+			"Name": "AdminUsers",
+			"Docs": "AdminUsers returns all delegated admins.",
+			"Params": [],
+			"Returns": [
+				{
+					"Name": "r0",
+					"Typewords": [
+						"[]",
+						"AdminUserInfo"
+					]
+				}
+			]
+		},
+		{
+			"Name": "AdminUserAdd",
+			"Docs": "AdminUserAdd adds a delegated admin with password, managing domains.",
+			"Params": [
+				{
+					"Name": "name",
+					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "password",
+					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "domains",
+					"Typewords": [
+						"[]",
+						"string"
+					]
+				}
+			],
+			"Returns": []
+		},
+		{
+			"Name": "AdminUserUpdate",
+			"Docs": "AdminUserUpdate sets the domains and disabled state of a delegated admin.",
+			"Params": [
+				{
+					"Name": "name",
+					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "domains",
+					"Typewords": [
+						"[]",
+						"string"
+					]
+				},
+				{
+					"Name": "disabled",
+					"Typewords": [
+						"bool"
+					]
+				}
+			],
+			"Returns": []
+		},
+		{
+			"Name": "AdminUserSetPassword",
+			"Docs": "AdminUserSetPassword sets a new password for a delegated admin.",
+			"Params": [
+				{
+					"Name": "name",
+					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "password",
+					"Typewords": [
+						"string"
+					]
+				}
+			],
+			"Returns": []
+		},
+		{
+			"Name": "AdminUserRemove",
+			"Docs": "AdminUserRemove removes a delegated admin. Its accounts are kept and become\nmanaged by the super admin only.",
+			"Params": [
+				{
+					"Name": "name",
+					"Typewords": [
+						"string"
+					]
+				}
+			],
+			"Returns": []
+		},
+		{
+			"Name": "AccountOwners",
+			"Docs": "AccountOwners returns account name to delegated admin name, for accounts\ncreated by delegated admins.",
+			"Params": [],
+			"Returns": [
+				{
+					"Name": "r0",
+					"Typewords": [
+						"{}",
+						"string"
+					]
+				}
+			]
+		},
+		{
+			"Name": "AccountOwnerSet",
+			"Docs": "AccountOwnerSet assigns an account to a delegated admin, or to the super\nadmin with an empty admin name.",
+			"Params": [
+				{
+					"Name": "account",
+					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "adminName",
+					"Typewords": [
+						"string"
+					]
+				}
+			],
+			"Returns": []
+		},
+		{
+			"Name": "AdminAudit",
+			"Docs": "AdminAudit returns recent admin audit log entries.",
+			"Params": [
+				{
+					"Name": "limit",
+					"Typewords": [
+						"int32"
+					]
+				}
+			],
+			"Returns": [
+				{
+					"Name": "r0",
+					"Typewords": [
+						"[]",
+						"AdminAudit"
+					]
+				}
+			]
+		},
+		{
+			"Name": "AccountRejectSendersSave",
+			"Docs": "AccountRejectSendersSave sets the blocked senders (domains or addresses) for\nan account.",
+			"Params": [
+				{
+					"Name": "account",
+					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "senders",
+					"Typewords": [
+						"[]",
+						"string"
+					]
+				}
+			],
+			"Returns": []
+		},
+		{
+			"Name": "DomainRejectSendersSave",
+			"Docs": "DomainRejectSendersSave sets the blocked senders for all addresses of a domain.",
+			"Params": [
+				{
+					"Name": "domain",
+					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "senders",
+					"Typewords": [
+						"[]",
+						"string"
+					]
+				}
+			],
+			"Returns": []
+		},
+		{
+			"Name": "T2Domains",
+			"Docs": "T2Domains returns the domains of the logged in delegated admin.",
+			"Params": [],
+			"Returns": [
+				{
+					"Name": "r0",
+					"Typewords": [
+						"[]",
+						"T2Domain"
+					]
+				}
+			]
+		},
+		{
+			"Name": "T2Accounts",
+			"Docs": "T2Accounts returns the accounts created by the logged in delegated admin.",
+			"Params": [],
+			"Returns": [
+				{
+					"Name": "r0",
+					"Typewords": [
+						"[]",
+						"T2Account"
+					]
+				}
+			]
+		},
+		{
+			"Name": "T2Account",
+			"Docs": "T2Account returns a single account created by the delegated admin.",
+			"Params": [
+				{
+					"Name": "account",
+					"Typewords": [
+						"string"
+					]
+				}
+			],
+			"Returns": [
+				{
+					"Name": "r0",
+					"Typewords": [
+						"T2Account"
+					]
+				}
+			]
+		},
+		{
+			"Name": "T2AccountAdd",
+			"Docs": "T2AccountAdd creates a new account (user mailbox) with an initial address in\none of the admin's domains, and a password.",
+			"Params": [
+				{
+					"Name": "account",
+					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "address",
+					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "password",
+					"Typewords": [
+						"string"
+					]
+				}
+			],
+			"Returns": [
+				{
+					"Name": "r0",
+					"Typewords": [
+						"T2Account"
+					]
+				}
+			]
+		},
+		{
+			"Name": "T2AddressAdd",
+			"Docs": "T2AddressAdd adds an address (or \"@domain\" catchall) in one of the admin's\ndomains to an account created by the admin.",
+			"Params": [
+				{
+					"Name": "account",
+					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "address",
+					"Typewords": [
+						"string"
+					]
+				}
+			],
+			"Returns": []
+		},
+		{
+			"Name": "T2AddressRemove",
+			"Docs": "T2AddressRemove removes an address from an account created by the admin. The\nlast address cannot be removed.",
+			"Params": [
+				{
+					"Name": "account",
+					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "address",
+					"Typewords": [
+						"string"
+					]
+				}
+			],
+			"Returns": []
+		},
+		{
+			"Name": "T2SetPassword",
+			"Docs": "T2SetPassword sets the password of an account created by the admin.",
+			"Params": [
+				{
+					"Name": "account",
+					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "password",
+					"Typewords": [
+						"string"
+					]
+				}
+			],
+			"Returns": []
+		},
+		{
+			"Name": "T2AccountLoginDisabledSave",
+			"Docs": "T2AccountLoginDisabledSave disables login (non-empty message) or enables it\n(empty message) for an account created by the admin.",
+			"Params": [
+				{
+					"Name": "account",
+					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "loginDisabled",
+					"Typewords": [
+						"string"
+					]
+				}
+			],
+			"Returns": []
+		},
+		{
+			"Name": "T2AccountRejectSendersSave",
+			"Docs": "T2AccountRejectSendersSave sets blocked senders for an account created by the\nadmin.",
+			"Params": [
+				{
+					"Name": "account",
+					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "senders",
+					"Typewords": [
+						"[]",
+						"string"
+					]
+				}
+			],
+			"Returns": []
+		},
+		{
+			"Name": "T2DomainRejectSendersSave",
+			"Docs": "T2DomainRejectSendersSave sets blocked senders for all addresses in one of the\nadmin's domains.",
+			"Params": [
+				{
+					"Name": "domain",
+					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "senders",
+					"Typewords": [
+						"[]",
+						"string"
+					]
+				}
+			],
+			"Returns": []
+		},
+		{
+			"Name": "T2PasswordChange",
+			"Docs": "T2PasswordChange changes the password of the logged in delegated admin.",
+			"Params": [
+				{
+					"Name": "current",
+					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "password",
+					"Typewords": [
+						"string"
+					]
+				}
+			],
+			"Returns": []
+		},
+		{
+			"Name": "T2Audit",
+			"Docs": "T2Audit returns the recent audit log of the delegated admin.",
+			"Params": [],
+			"Returns": [
+				{
+					"Name": "r0",
+					"Typewords": [
+						"[]",
+						"AdminAudit"
+					]
+				}
+			]
+		},
+		{
+			"Name": "origin",
+			"Docs": "",
+			"Params": [],
+			"Returns": [
+				{
+					"Name": "origin",
+					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "rpid",
+					"Typewords": [
+						"string"
+					]
+				}
+			]
+		},
+		{
+			"Name": "AdminPasskeyLoginBegin",
+			"Docs": "AdminPasskeyLoginBegin starts a passkey login for a delegated admin.",
+			"Params": [],
+			"Returns": [
+				{
+					"Name": "r0",
+					"Typewords": [
+						"AdminPasskeyBegin"
+					]
+				}
+			]
+		},
+		{
+			"Name": "AdminPasskeyLoginFinish",
+			"Docs": "AdminPasskeyLoginFinish verifies the passkey and creates a session.",
+			"Params": [
+				{
+					"Name": "challengeID",
+					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "credentialJSON",
+					"Typewords": [
+						"string"
+					]
+				}
+			],
+			"Returns": [
+				{
+					"Name": "r0",
+					"Typewords": [
+						"CSRFToken"
+					]
+				}
+			]
+		},
+		{
+			"Name": "T2PasskeyRegisterBegin",
+			"Docs": "T2PasskeyRegisterBegin starts registering a passkey for the delegated admin.",
+			"Params": [
+				{
+					"Name": "name",
+					"Typewords": [
+						"string"
+					]
+				}
+			],
+			"Returns": [
+				{
+					"Name": "r0",
+					"Typewords": [
+						"AdminPasskeyBegin"
+					]
+				}
+			]
+		},
+		{
+			"Name": "T2PasskeyRegisterFinish",
+			"Docs": "T2PasskeyRegisterFinish stores the new passkey.",
+			"Params": [
+				{
+					"Name": "name",
+					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "challengeID",
+					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "credentialJSON",
+					"Typewords": [
+						"string"
+					]
+				}
+			],
+			"Returns": [
+				{
+					"Name": "r0",
+					"Typewords": [
+						"AdminPasskey"
+					]
+				}
+			]
+		},
+		{
+			"Name": "T2Passkeys",
+			"Docs": "T2Passkeys lists the passkeys of the delegated admin.",
+			"Params": [],
+			"Returns": [
+				{
+					"Name": "r0",
+					"Typewords": [
+						"[]",
+						"AdminPasskey"
+					]
+				}
+			]
+		},
+		{
+			"Name": "T2PasskeyRemove",
+			"Docs": "T2PasskeyRemove removes a passkey of the delegated admin.",
+			"Params": [
+				{
+					"Name": "credentialID",
+					"Typewords": [
+						"string"
+					]
+				}
+			],
+			"Returns": []
 		}
 	],
 	"Sections": [],
@@ -3483,6 +4086,14 @@
 					]
 				},
 				{
+					"Name": "RejectSenders",
+					"Docs": "",
+					"Typewords": [
+						"[]",
+						"string"
+					]
+				},
+				{
 					"Name": "DKIM",
 					"Docs": "",
 					"Typewords": [
@@ -4168,6 +4779,22 @@
 					"Name": "RejectsMailbox",
 					"Docs": "",
 					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "RejectSenderDomains",
+					"Docs": "",
+					"Typewords": [
+						"[]",
+						"string"
+					]
+				},
+				{
+					"Name": "RejectSenders",
+					"Docs": "",
+					"Typewords": [
+						"[]",
 						"string"
 					]
 				},
@@ -7657,6 +8284,279 @@
 					"Docs": "",
 					"Typewords": [
 						"AuthResult"
+					]
+				}
+			]
+		},
+		{
+			"Name": "AdminSelf",
+			"Docs": "AdminSelf describes the logged in admin.",
+			"Fields": [
+				{
+					"Name": "Name",
+					"Docs": "Empty for super admin.",
+					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "Super",
+					"Docs": "",
+					"Typewords": [
+						"bool"
+					]
+				},
+				{
+					"Name": "Domains",
+					"Docs": "",
+					"Typewords": [
+						"[]",
+						"string"
+					]
+				}
+			]
+		},
+		{
+			"Name": "AdminUserInfo",
+			"Docs": "AdminUserInfo is a delegated admin as shown to the super admin.",
+			"Fields": [
+				{
+					"Name": "Name",
+					"Docs": "",
+					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "Domains",
+					"Docs": "",
+					"Typewords": [
+						"[]",
+						"string"
+					]
+				},
+				{
+					"Name": "Disabled",
+					"Docs": "",
+					"Typewords": [
+						"bool"
+					]
+				},
+				{
+					"Name": "Created",
+					"Docs": "",
+					"Typewords": [
+						"timestamp"
+					]
+				},
+				{
+					"Name": "Accounts",
+					"Docs": "Created by this admin.",
+					"Typewords": [
+						"[]",
+						"string"
+					]
+				},
+				{
+					"Name": "Passkeys",
+					"Docs": "",
+					"Typewords": [
+						"int32"
+					]
+				}
+			]
+		},
+		{
+			"Name": "AdminAudit",
+			"Docs": "AdminAudit is a log of changes made by admins.",
+			"Fields": [
+				{
+					"Name": "ID",
+					"Docs": "",
+					"Typewords": [
+						"int64"
+					]
+				},
+				{
+					"Name": "Time",
+					"Docs": "",
+					"Typewords": [
+						"timestamp"
+					]
+				},
+				{
+					"Name": "Admin",
+					"Docs": "Empty for super admin.",
+					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "Action",
+					"Docs": "",
+					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "Details",
+					"Docs": "",
+					"Typewords": [
+						"string"
+					]
+				}
+			]
+		},
+		{
+			"Name": "T2Domain",
+			"Docs": "T2Domain is a domain managed by a delegated admin.",
+			"Fields": [
+				{
+					"Name": "Name",
+					"Docs": "ASCII.",
+					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "Unicode",
+					"Docs": "",
+					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "Description",
+					"Docs": "",
+					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "Disabled",
+					"Docs": "",
+					"Typewords": [
+						"bool"
+					]
+				},
+				{
+					"Name": "RejectSenders",
+					"Docs": "",
+					"Typewords": [
+						"[]",
+						"string"
+					]
+				},
+				{
+					"Name": "ClientHost",
+					"Docs": "Hostname for IMAP/SMTP client settings.",
+					"Typewords": [
+						"string"
+					]
+				}
+			]
+		},
+		{
+			"Name": "T2Account",
+			"Docs": "T2Account is an account created by the delegated admin.",
+			"Fields": [
+				{
+					"Name": "Name",
+					"Docs": "",
+					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "Addresses",
+					"Docs": "",
+					"Typewords": [
+						"[]",
+						"string"
+					]
+				},
+				{
+					"Name": "LoginDisabled",
+					"Docs": "",
+					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "RejectSenders",
+					"Docs": "",
+					"Typewords": [
+						"[]",
+						"string"
+					]
+				},
+				{
+					"Name": "DiskUsage",
+					"Docs": "",
+					"Typewords": [
+						"int64"
+					]
+				},
+				{
+					"Name": "Quota",
+					"Docs": "",
+					"Typewords": [
+						"int64"
+					]
+				}
+			]
+		},
+		{
+			"Name": "AdminPasskeyBegin",
+			"Docs": "AdminPasskeyBegin holds the WebAuthn options for the browser.",
+			"Fields": [
+				{
+					"Name": "ChallengeID",
+					"Docs": "",
+					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "Options",
+					"Docs": "",
+					"Typewords": [
+						"{}",
+						"any"
+					]
+				}
+			]
+		},
+		{
+			"Name": "AdminPasskey",
+			"Docs": "AdminPasskey is a passkey of a delegated admin.",
+			"Fields": [
+				{
+					"Name": "CredentialID",
+					"Docs": "",
+					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "Name",
+					"Docs": "",
+					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "Created",
+					"Docs": "",
+					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "LastUsed",
+					"Docs": "",
+					"Typewords": [
+						"string"
 					]
 				}
 			]

@@ -135,6 +135,7 @@ type ctxKey string
 var requestInfoCtxKey ctxKey = "requestInfo"
 
 type requestInfo struct {
+	AdminName    string // Empty for super admin.
 	SessionToken store.SessionToken
 	Response     http.ResponseWriter
 	Request      *http.Request // For Proto and TLS connection state during message submit.
@@ -168,17 +169,29 @@ func handle(apiHandler http.Handler, isForwarded bool, w http.ResponseWriter, r 
 
 	// All other URLs, except the login endpoint require some authentication.
 	var sessionToken store.SessionToken
-	if r.URL.Path != "/api/LoginPrep" && r.URL.Path != "/api/Login" {
+	var adminName string
+	method := strings.TrimPrefix(r.URL.Path, "/api/")
+	if !(isAPI && noSessionMethods[method]) {
 		var ok bool
-		_, sessionToken, _, ok = webauth.Check(ctx, log, webauth.Admin, "webadmin", isForwarded, w, r, isAPI, isAPI, false)
+		adminName, sessionToken, _, ok = webauth.Check(ctx, log, webauth.Admin, "webadmin", isForwarded, w, r, isAPI, isAPI, false)
 		if !ok {
 			// Response has been written already.
+			return
+		}
+		// Delegated admins can only call a limited set of methods.
+		if adminName != "" && (!isAPI || r.URL.Path != "/api/" && !delegatedMayCall(method)) {
+			if isAPI {
+				w.Header().Set("Content-Type", "application/json; charset=utf-8")
+				w.Write([]byte(`{"error":{"code":"user:error","message":"not allowed for this admin"}}` + "\n"))
+			} else {
+				http.Error(w, "403 - forbidden", http.StatusForbidden)
+			}
 			return
 		}
 	}
 
 	if isAPI {
-		reqInfo := requestInfo{sessionToken, w, r}
+		reqInfo := requestInfo{adminName, sessionToken, w, r}
 		ctx = context.WithValue(ctx, requestInfoCtxKey, reqInfo)
 		apiHandler.ServeHTTP(w, r.WithContext(ctx))
 		return
@@ -256,7 +269,7 @@ func (w Admin) Logout(ctx context.Context) {
 	log := pkglog.WithContext(ctx)
 	reqInfo := ctx.Value(requestInfoCtxKey).(requestInfo)
 
-	err := webauth.Logout(ctx, log, webauth.Admin, "webadmin", w.cookiePath, w.isForwarded, reqInfo.Response, reqInfo.Request, "", reqInfo.SessionToken)
+	err := webauth.Logout(ctx, log, webauth.Admin, "webadmin", w.cookiePath, w.isForwarded, reqInfo.Response, reqInfo.Request, reqInfo.AdminName, reqInfo.SessionToken)
 	xcheckf(ctx, err, "logout")
 }
 
@@ -1980,8 +1993,12 @@ func (Admin) AccountAdd(ctx context.Context, accountName, address string) {
 
 // AccountRemove removes an existing account and reloads the configuration.
 func (Admin) AccountRemove(ctx context.Context, accountName string) {
+	xsuper(ctx)
 	err := admin.AccountRemove(ctx, accountName)
 	xcheckf(ctx, err, "removing account")
+	err = store.AdminAccountOwnerRemove(ctx, accountName)
+	pkglog.WithContext(ctx).Check(err, "removing account owner record")
+	audit(ctx, "account.remove", "%s", accountName)
 }
 
 // AddressAdd adds a new address to the account, which must already exist.

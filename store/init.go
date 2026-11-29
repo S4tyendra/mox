@@ -25,7 +25,7 @@ type AccountRemove struct {
 
 // AuthDB and AuthDBTypes are exported for ../backup.go.
 var AuthDB *bstore.DB
-var AuthDBTypes = []any{TLSPublicKey{}, LoginAttempt{}, LoginAttemptState{}, AccountRemove{}, WebAuthnCredential{}, WebAuthnUser{}}
+var AuthDBTypes = []any{TLSPublicKey{}, LoginAttempt{}, LoginAttemptState{}, AccountRemove{}, WebAuthnCredential{}, WebAuthnUser{}, AdminUser{}, AdminAccountOwner{}, AdminAudit{}}
 
 var loginAttemptCleanerStop chan chan struct{}
 

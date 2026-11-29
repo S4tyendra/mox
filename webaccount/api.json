@@ -490,6 +490,20 @@
 			"Returns": []
 		},
 		{
+			"Name": "RejectSendersSave",
+			"Docs": "RejectSendersSave sets the blocked senders: domains (including subdomains) or\nfull email addresses. Incoming mail from them is refused, nothing is stored.",
+			"Params": [
+				{
+					"Name": "senders",
+					"Typewords": [
+						"[]",
+						"string"
+					]
+				}
+			],
+			"Returns": []
+		},
+		{
 			"Name": "IntroboxSave",
 			"Docs": "IntroboxSave saves the mailbox for messages from senders with no established\nreputation, creating it if it does not exist. The mailbox cannot be Inbox and\nmust be different from RejectsMailbox. If empty, the introbox is disabled.",
 			"Params": [
@@ -890,6 +904,22 @@
 					"Name": "RejectsMailbox",
 					"Docs": "",
 					"Typewords": [
+						"string"
+					]
+				},
+				{
+					"Name": "RejectSenderDomains",
+					"Docs": "",
+					"Typewords": [
+						"[]",
+						"string"
+					]
+				},
+				{
+					"Name": "RejectSenders",
+					"Docs": "",
+					"Typewords": [
+						"[]",
 						"string"
 					]
 				},

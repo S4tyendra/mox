@@ -72,6 +72,9 @@ func (w Account) PasskeyLoginFinish(ctx context.Context, challengeID, credential
 		cid = cred.RawID
 	}
 	stored, err := store.WebAuthnCredentialGet(ctx, cid)
+	if err == nil && strings.HasPrefix(stored.Account, store.AdminPasskeyPrefix) {
+		err = store.ErrUnknownCredentials
+	}
 	if err != nil {
 		panic(&sherpa.Error{Code: "user:loginFailed", Message: "unknown passkey"})
 	}

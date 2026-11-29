@@ -270,6 +270,7 @@ export interface ConfigDomain {
 	LocalpartCatchallSeparator: string
 	LocalpartCatchallSeparators?: string[] | null
 	LocalpartCaseSensitive: boolean
+	RejectSenders?: string[] | null
 	DKIM: DKIM
 	DMARC?: DMARC | null
 	MTASTS?: MTASTS | null
@@ -394,6 +395,8 @@ export interface Account {
 	SubjectPass: SubjectPass
 	QuotaMessageSize: number
 	RejectsMailbox: string
+	RejectSenderDomains?: string[] | null
+	RejectSenders?: string[] | null
 	KeepRejects: boolean
 	Introbox: string
 	AutomaticJunkFlags: AutomaticJunkFlags
@@ -1105,6 +1108,66 @@ export interface LoginAttempt {
 	Result: AuthResult
 }
 
+// AdminSelf describes the logged in admin.
+export interface AdminSelf {
+	Name: string  // Empty for super admin.
+	Super: boolean
+	Domains?: string[] | null
+}
+
+// AdminUserInfo is a delegated admin as shown to the super admin.
+export interface AdminUserInfo {
+	Name: string
+	Domains?: string[] | null
+	Disabled: boolean
+	Created: Date
+	Accounts?: string[] | null  // Created by this admin.
+	Passkeys: number
+}
+
+// AdminAudit is a log of changes made by admins.
+export interface AdminAudit {
+	ID: number
+	Time: Date
+	Admin: string  // Empty for super admin.
+	Action: string
+	Details: string
+}
+
+// T2Domain is a domain managed by a delegated admin.
+export interface T2Domain {
+	Name: string  // ASCII.
+	Unicode: string
+	Description: string
+	Disabled: boolean
+	RejectSenders?: string[] | null
+	ClientHost: string  // Hostname for IMAP/SMTP client settings.
+}
+
+// T2Account is an account created by the delegated admin.
+export interface T2Account {
+	Name: string
+	Addresses?: string[] | null
+	LoginDisabled: string
+	RejectSenders?: string[] | null
+	DiskUsage: number
+	Quota: number
+}
+
+// AdminPasskeyBegin holds the WebAuthn options for the browser.
+export interface AdminPasskeyBegin {
+	ChallengeID: string
+	Options?: { [key: string]: any }
+}
+
+// AdminPasskey is a passkey of a delegated admin.
+export interface AdminPasskey {
+	CredentialID: string
+	Name: string
+	Created: string
+	LastUsed: string
+}
+
 export type CSRFToken = string
 
 // Policy as used in DMARC DNS record for "p=" or "sp=".
@@ -1162,7 +1225,7 @@ export enum AuthResult {
 	AuthAborted = "aborted",
 }
 
-export const structTypes: {[typename: string]: boolean} = {"Account":true,"Address":true,"AddressAlias":true,"Alias":true,"AliasAddress":true,"AuthResults":true,"AutoconfCheckResult":true,"AutodiscoverCheckResult":true,"AutodiscoverSRV":true,"AutomaticJunkFlags":true,"Canonicalization":true,"CheckResult":true,"ClientConfigs":true,"ClientConfigsEntry":true,"ConfigDomain":true,"DANECheckResult":true,"DKIM":true,"DKIMAuthResult":true,"DKIMCheckResult":true,"DKIMRecord":true,"DMARC":true,"DMARCCheckResult":true,"DMARCRecord":true,"DMARCSummary":true,"DNSSECResult":true,"DateRange":true,"Destination":true,"Directive":true,"Domain":true,"DomainFeedback":true,"Dynamic":true,"Evaluation":true,"EvaluationStat":true,"Extension":true,"FailureDetails":true,"Filter":true,"HoldRule":true,"Hook":true,"HookFilter":true,"HookResult":true,"HookRetired":true,"HookRetiredFilter":true,"HookRetiredSort":true,"HookSort":true,"IPDomain":true,"IPRevCheckResult":true,"Identifiers":true,"IncomingWebhook":true,"JunkFilter":true,"LoginAttempt":true,"MTASTS":true,"MTASTSCheckResult":true,"MTASTSRecord":true,"MX":true,"MXCheckResult":true,"Modifier":true,"Msg":true,"MsgResult":true,"MsgRetired":true,"OutgoingWebhook":true,"Pair":true,"Policy":true,"PolicyEvaluated":true,"PolicyOverrideReason":true,"PolicyPublished":true,"PolicyRecord":true,"Record":true,"Report":true,"ReportMetadata":true,"ReportRecord":true,"Result":true,"ResultPolicy":true,"RetiredFilter":true,"RetiredSort":true,"Reverse":true,"Route":true,"Row":true,"Ruleset":true,"SMTPAuth":true,"SPFAuthResult":true,"SPFCheckResult":true,"SPFRecord":true,"SRV":true,"SRVConfCheckResult":true,"STSMX":true,"Selector":true,"Sort":true,"SubjectPass":true,"Summary":true,"SuppressAddress":true,"TLSCheckResult":true,"TLSPublicKey":true,"TLSRPT":true,"TLSRPTCheckResult":true,"TLSRPTDateRange":true,"TLSRPTRecord":true,"TLSRPTSummary":true,"TLSRPTSuppressAddress":true,"TLSReportRecord":true,"TLSResult":true,"Transport":true,"TransportDirect":true,"TransportFail":true,"TransportSMTP":true,"TransportSocks":true,"URI":true,"WebForward":true,"WebHandler":true,"WebInternal":true,"WebRedirect":true,"WebStatic":true,"WebserverConfig":true}
+export const structTypes: {[typename: string]: boolean} = {"Account":true,"Address":true,"AddressAlias":true,"AdminAudit":true,"AdminPasskey":true,"AdminPasskeyBegin":true,"AdminSelf":true,"AdminUserInfo":true,"Alias":true,"AliasAddress":true,"AuthResults":true,"AutoconfCheckResult":true,"AutodiscoverCheckResult":true,"AutodiscoverSRV":true,"AutomaticJunkFlags":true,"Canonicalization":true,"CheckResult":true,"ClientConfigs":true,"ClientConfigsEntry":true,"ConfigDomain":true,"DANECheckResult":true,"DKIM":true,"DKIMAuthResult":true,"DKIMCheckResult":true,"DKIMRecord":true,"DMARC":true,"DMARCCheckResult":true,"DMARCRecord":true,"DMARCSummary":true,"DNSSECResult":true,"DateRange":true,"Destination":true,"Directive":true,"Domain":true,"DomainFeedback":true,"Dynamic":true,"Evaluation":true,"EvaluationStat":true,"Extension":true,"FailureDetails":true,"Filter":true,"HoldRule":true,"Hook":true,"HookFilter":true,"HookResult":true,"HookRetired":true,"HookRetiredFilter":true,"HookRetiredSort":true,"HookSort":true,"IPDomain":true,"IPRevCheckResult":true,"Identifiers":true,"IncomingWebhook":true,"JunkFilter":true,"LoginAttempt":true,"MTASTS":true,"MTASTSCheckResult":true,"MTASTSRecord":true,"MX":true,"MXCheckResult":true,"Modifier":true,"Msg":true,"MsgResult":true,"MsgRetired":true,"OutgoingWebhook":true,"Pair":true,"Policy":true,"PolicyEvaluated":true,"PolicyOverrideReason":true,"PolicyPublished":true,"PolicyRecord":true,"Record":true,"Report":true,"ReportMetadata":true,"ReportRecord":true,"Result":true,"ResultPolicy":true,"RetiredFilter":true,"RetiredSort":true,"Reverse":true,"Route":true,"Row":true,"Ruleset":true,"SMTPAuth":true,"SPFAuthResult":true,"SPFCheckResult":true,"SPFRecord":true,"SRV":true,"SRVConfCheckResult":true,"STSMX":true,"Selector":true,"Sort":true,"SubjectPass":true,"Summary":true,"SuppressAddress":true,"T2Account":true,"T2Domain":true,"TLSCheckResult":true,"TLSPublicKey":true,"TLSRPT":true,"TLSRPTCheckResult":true,"TLSRPTDateRange":true,"TLSRPTRecord":true,"TLSRPTSummary":true,"TLSRPTSuppressAddress":true,"TLSReportRecord":true,"TLSResult":true,"Transport":true,"TransportDirect":true,"TransportFail":true,"TransportSMTP":true,"TransportSocks":true,"URI":true,"WebForward":true,"WebHandler":true,"WebInternal":true,"WebRedirect":true,"WebStatic":true,"WebserverConfig":true}
 export const stringsTypes: {[typename: string]: boolean} = {"Align":true,"AuthResult":true,"CSRFToken":true,"DMARCPolicy":true,"IP":true,"Localpart":true,"Mode":true,"RUA":true}
 export const intsTypes: {[typename: string]: boolean} = {}
 export const types: TypenameMap = {
@@ -1197,7 +1260,7 @@ export const types: TypenameMap = {
 	"AutoconfCheckResult": {"Name":"AutoconfCheckResult","Docs":"","Fields":[{"Name":"ClientSettingsDomainIPs","Docs":"","Typewords":["[]","string"]},{"Name":"IPs","Docs":"","Typewords":["[]","string"]},{"Name":"Errors","Docs":"","Typewords":["[]","string"]},{"Name":"Warnings","Docs":"","Typewords":["[]","string"]},{"Name":"Instructions","Docs":"","Typewords":["[]","string"]}]},
 	"AutodiscoverCheckResult": {"Name":"AutodiscoverCheckResult","Docs":"","Fields":[{"Name":"Records","Docs":"","Typewords":["[]","AutodiscoverSRV"]},{"Name":"Errors","Docs":"","Typewords":["[]","string"]},{"Name":"Warnings","Docs":"","Typewords":["[]","string"]},{"Name":"Instructions","Docs":"","Typewords":["[]","string"]}]},
 	"AutodiscoverSRV": {"Name":"AutodiscoverSRV","Docs":"","Fields":[{"Name":"Target","Docs":"","Typewords":["string"]},{"Name":"Port","Docs":"","Typewords":["uint16"]},{"Name":"Priority","Docs":"","Typewords":["uint16"]},{"Name":"Weight","Docs":"","Typewords":["uint16"]},{"Name":"IPs","Docs":"","Typewords":["[]","string"]}]},
-	"ConfigDomain": {"Name":"ConfigDomain","Docs":"","Fields":[{"Name":"Disabled","Docs":"","Typewords":["bool"]},{"Name":"Description","Docs":"","Typewords":["string"]},{"Name":"ClientSettingsDomain","Docs":"","Typewords":["string"]},{"Name":"LocalpartCatchallSeparator","Docs":"","Typewords":["string"]},{"Name":"LocalpartCatchallSeparators","Docs":"","Typewords":["[]","string"]},{"Name":"LocalpartCaseSensitive","Docs":"","Typewords":["bool"]},{"Name":"DKIM","Docs":"","Typewords":["DKIM"]},{"Name":"DMARC","Docs":"","Typewords":["nullable","DMARC"]},{"Name":"MTASTS","Docs":"","Typewords":["nullable","MTASTS"]},{"Name":"TLSRPT","Docs":"","Typewords":["nullable","TLSRPT"]},{"Name":"Routes","Docs":"","Typewords":["[]","Route"]},{"Name":"Aliases","Docs":"","Typewords":["{}","Alias"]},{"Name":"Domain","Docs":"","Typewords":["Domain"]},{"Name":"LocalpartCatchallSeparatorsEffective","Docs":"","Typewords":["[]","string"]}]},
+	"ConfigDomain": {"Name":"ConfigDomain","Docs":"","Fields":[{"Name":"Disabled","Docs":"","Typewords":["bool"]},{"Name":"Description","Docs":"","Typewords":["string"]},{"Name":"ClientSettingsDomain","Docs":"","Typewords":["string"]},{"Name":"LocalpartCatchallSeparator","Docs":"","Typewords":["string"]},{"Name":"LocalpartCatchallSeparators","Docs":"","Typewords":["[]","string"]},{"Name":"LocalpartCaseSensitive","Docs":"","Typewords":["bool"]},{"Name":"RejectSenders","Docs":"","Typewords":["[]","string"]},{"Name":"DKIM","Docs":"","Typewords":["DKIM"]},{"Name":"DMARC","Docs":"","Typewords":["nullable","DMARC"]},{"Name":"MTASTS","Docs":"","Typewords":["nullable","MTASTS"]},{"Name":"TLSRPT","Docs":"","Typewords":["nullable","TLSRPT"]},{"Name":"Routes","Docs":"","Typewords":["[]","Route"]},{"Name":"Aliases","Docs":"","Typewords":["{}","Alias"]},{"Name":"Domain","Docs":"","Typewords":["Domain"]},{"Name":"LocalpartCatchallSeparatorsEffective","Docs":"","Typewords":["[]","string"]}]},
 	"DKIM": {"Name":"DKIM","Docs":"","Fields":[{"Name":"Selectors","Docs":"","Typewords":["{}","Selector"]},{"Name":"Sign","Docs":"","Typewords":["[]","string"]}]},
 	"Selector": {"Name":"Selector","Docs":"","Fields":[{"Name":"Hash","Docs":"","Typewords":["string"]},{"Name":"HashEffective","Docs":"","Typewords":["string"]},{"Name":"Canonicalization","Docs":"","Typewords":["Canonicalization"]},{"Name":"Headers","Docs":"","Typewords":["[]","string"]},{"Name":"HeadersEffective","Docs":"","Typewords":["[]","string"]},{"Name":"DontSealHeaders","Docs":"","Typewords":["bool"]},{"Name":"Expiration","Docs":"","Typewords":["string"]},{"Name":"PrivateKeyFile","Docs":"","Typewords":["string"]},{"Name":"Algorithm","Docs":"","Typewords":["string"]}]},
 	"Canonicalization": {"Name":"Canonicalization","Docs":"","Fields":[{"Name":"HeaderRelaxed","Docs":"","Typewords":["bool"]},{"Name":"BodyRelaxed","Docs":"","Typewords":["bool"]}]},
@@ -1210,7 +1273,7 @@ export const types: TypenameMap = {
 	"Address": {"Name":"Address","Docs":"","Fields":[{"Name":"Localpart","Docs":"","Typewords":["Localpart"]},{"Name":"Domain","Docs":"","Typewords":["Domain"]}]},
 	"Destination": {"Name":"Destination","Docs":"","Fields":[{"Name":"Mailbox","Docs":"","Typewords":["string"]},{"Name":"Rulesets","Docs":"","Typewords":["[]","Ruleset"]},{"Name":"SMTPError","Docs":"","Typewords":["string"]},{"Name":"MessageAuthRequiredSMTPError","Docs":"","Typewords":["string"]},{"Name":"FullName","Docs":"","Typewords":["string"]}]},
 	"Ruleset": {"Name":"Ruleset","Docs":"","Fields":[{"Name":"SMTPMailFromRegexp","Docs":"","Typewords":["string"]},{"Name":"MsgFromRegexp","Docs":"","Typewords":["string"]},{"Name":"VerifiedDomain","Docs":"","Typewords":["string"]},{"Name":"HeadersRegexp","Docs":"","Typewords":["{}","string"]},{"Name":"IsForward","Docs":"","Typewords":["bool"]},{"Name":"ListAllowDomain","Docs":"","Typewords":["string"]},{"Name":"AcceptRejectsToMailbox","Docs":"","Typewords":["string"]},{"Name":"Mailbox","Docs":"","Typewords":["string"]},{"Name":"Comment","Docs":"","Typewords":["string"]},{"Name":"VerifiedDNSDomain","Docs":"","Typewords":["Domain"]},{"Name":"ListAllowDNSDomain","Docs":"","Typewords":["Domain"]}]},
-	"Account": {"Name":"Account","Docs":"","Fields":[{"Name":"OutgoingWebhook","Docs":"","Typewords":["nullable","OutgoingWebhook"]},{"Name":"IncomingWebhook","Docs":"","Typewords":["nullable","IncomingWebhook"]},{"Name":"FromIDLoginAddresses","Docs":"","Typewords":["[]","string"]},{"Name":"KeepRetiredMessagePeriod","Docs":"","Typewords":["int64"]},{"Name":"KeepRetiredWebhookPeriod","Docs":"","Typewords":["int64"]},{"Name":"LoginDisabled","Docs":"","Typewords":["string"]},{"Name":"Domain","Docs":"","Typewords":["string"]},{"Name":"Description","Docs":"","Typewords":["string"]},{"Name":"FullName","Docs":"","Typewords":["string"]},{"Name":"Destinations","Docs":"","Typewords":["{}","Destination"]},{"Name":"SubjectPass","Docs":"","Typewords":["SubjectPass"]},{"Name":"QuotaMessageSize","Docs":"","Typewords":["int64"]},{"Name":"RejectsMailbox","Docs":"","Typewords":["string"]},{"Name":"KeepRejects","Docs":"","Typewords":["bool"]},{"Name":"Introbox","Docs":"","Typewords":["string"]},{"Name":"AutomaticJunkFlags","Docs":"","Typewords":["AutomaticJunkFlags"]},{"Name":"JunkFilter","Docs":"","Typewords":["nullable","JunkFilter"]},{"Name":"MaxOutgoingMessagesPerDay","Docs":"","Typewords":["int32"]},{"Name":"MaxFirstTimeRecipientsPerDay","Docs":"","Typewords":["int32"]},{"Name":"NoFirstTimeSenderDelay","Docs":"","Typewords":["bool"]},{"Name":"NoCustomPassword","Docs":"","Typewords":["bool"]},{"Name":"IMAPCapabilitiesDisabled","Docs":"","Typewords":["[]","string"]},{"Name":"Routes","Docs":"","Typewords":["[]","Route"]},{"Name":"DNSDomain","Docs":"","Typewords":["Domain"]},{"Name":"Aliases","Docs":"","Typewords":["[]","AddressAlias"]}]},
+	"Account": {"Name":"Account","Docs":"","Fields":[{"Name":"OutgoingWebhook","Docs":"","Typewords":["nullable","OutgoingWebhook"]},{"Name":"IncomingWebhook","Docs":"","Typewords":["nullable","IncomingWebhook"]},{"Name":"FromIDLoginAddresses","Docs":"","Typewords":["[]","string"]},{"Name":"KeepRetiredMessagePeriod","Docs":"","Typewords":["int64"]},{"Name":"KeepRetiredWebhookPeriod","Docs":"","Typewords":["int64"]},{"Name":"LoginDisabled","Docs":"","Typewords":["string"]},{"Name":"Domain","Docs":"","Typewords":["string"]},{"Name":"Description","Docs":"","Typewords":["string"]},{"Name":"FullName","Docs":"","Typewords":["string"]},{"Name":"Destinations","Docs":"","Typewords":["{}","Destination"]},{"Name":"SubjectPass","Docs":"","Typewords":["SubjectPass"]},{"Name":"QuotaMessageSize","Docs":"","Typewords":["int64"]},{"Name":"RejectsMailbox","Docs":"","Typewords":["string"]},{"Name":"RejectSenderDomains","Docs":"","Typewords":["[]","string"]},{"Name":"RejectSenders","Docs":"","Typewords":["[]","string"]},{"Name":"KeepRejects","Docs":"","Typewords":["bool"]},{"Name":"Introbox","Docs":"","Typewords":["string"]},{"Name":"AutomaticJunkFlags","Docs":"","Typewords":["AutomaticJunkFlags"]},{"Name":"JunkFilter","Docs":"","Typewords":["nullable","JunkFilter"]},{"Name":"MaxOutgoingMessagesPerDay","Docs":"","Typewords":["int32"]},{"Name":"MaxFirstTimeRecipientsPerDay","Docs":"","Typewords":["int32"]},{"Name":"NoFirstTimeSenderDelay","Docs":"","Typewords":["bool"]},{"Name":"NoCustomPassword","Docs":"","Typewords":["bool"]},{"Name":"IMAPCapabilitiesDisabled","Docs":"","Typewords":["[]","string"]},{"Name":"Routes","Docs":"","Typewords":["[]","Route"]},{"Name":"DNSDomain","Docs":"","Typewords":["Domain"]},{"Name":"Aliases","Docs":"","Typewords":["[]","AddressAlias"]}]},
 	"OutgoingWebhook": {"Name":"OutgoingWebhook","Docs":"","Fields":[{"Name":"URL","Docs":"","Typewords":["string"]},{"Name":"Authorization","Docs":"","Typewords":["string"]},{"Name":"Events","Docs":"","Typewords":["[]","string"]}]},
 	"IncomingWebhook": {"Name":"IncomingWebhook","Docs":"","Fields":[{"Name":"URL","Docs":"","Typewords":["string"]},{"Name":"Authorization","Docs":"","Typewords":["string"]}]},
 	"SubjectPass": {"Name":"SubjectPass","Docs":"","Fields":[{"Name":"Period","Docs":"","Typewords":["int64"]}]},
@@ -1278,6 +1341,13 @@ export const types: TypenameMap = {
 	"Dynamic": {"Name":"Dynamic","Docs":"","Fields":[{"Name":"Domains","Docs":"","Typewords":["{}","ConfigDomain"]},{"Name":"Accounts","Docs":"","Typewords":["{}","Account"]},{"Name":"WebDomainRedirects","Docs":"","Typewords":["{}","string"]},{"Name":"WebHandlers","Docs":"","Typewords":["[]","WebHandler"]},{"Name":"Routes","Docs":"","Typewords":["[]","Route"]},{"Name":"MonitorDNSBLs","Docs":"","Typewords":["[]","string"]},{"Name":"MonitorDNSBLZones","Docs":"","Typewords":["[]","Domain"]}]},
 	"TLSPublicKey": {"Name":"TLSPublicKey","Docs":"","Fields":[{"Name":"Fingerprint","Docs":"","Typewords":["string"]},{"Name":"Created","Docs":"","Typewords":["timestamp"]},{"Name":"Type","Docs":"","Typewords":["string"]},{"Name":"Name","Docs":"","Typewords":["string"]},{"Name":"NoIMAPPreauth","Docs":"","Typewords":["bool"]},{"Name":"CertDER","Docs":"","Typewords":["nullable","string"]},{"Name":"Account","Docs":"","Typewords":["string"]},{"Name":"LoginAddress","Docs":"","Typewords":["string"]}]},
 	"LoginAttempt": {"Name":"LoginAttempt","Docs":"","Fields":[{"Name":"Key","Docs":"","Typewords":["nullable","string"]},{"Name":"Last","Docs":"","Typewords":["timestamp"]},{"Name":"First","Docs":"","Typewords":["timestamp"]},{"Name":"Count","Docs":"","Typewords":["int64"]},{"Name":"AccountName","Docs":"","Typewords":["string"]},{"Name":"LoginAddress","Docs":"","Typewords":["string"]},{"Name":"RemoteIP","Docs":"","Typewords":["string"]},{"Name":"LocalIP","Docs":"","Typewords":["string"]},{"Name":"TLS","Docs":"","Typewords":["string"]},{"Name":"TLSPubKeyFingerprint","Docs":"","Typewords":["string"]},{"Name":"Protocol","Docs":"","Typewords":["string"]},{"Name":"UserAgent","Docs":"","Typewords":["string"]},{"Name":"AuthMech","Docs":"","Typewords":["string"]},{"Name":"Result","Docs":"","Typewords":["AuthResult"]}]},
+	"AdminSelf": {"Name":"AdminSelf","Docs":"","Fields":[{"Name":"Name","Docs":"","Typewords":["string"]},{"Name":"Super","Docs":"","Typewords":["bool"]},{"Name":"Domains","Docs":"","Typewords":["[]","string"]}]},
+	"AdminUserInfo": {"Name":"AdminUserInfo","Docs":"","Fields":[{"Name":"Name","Docs":"","Typewords":["string"]},{"Name":"Domains","Docs":"","Typewords":["[]","string"]},{"Name":"Disabled","Docs":"","Typewords":["bool"]},{"Name":"Created","Docs":"","Typewords":["timestamp"]},{"Name":"Accounts","Docs":"","Typewords":["[]","string"]},{"Name":"Passkeys","Docs":"","Typewords":["int32"]}]},
+	"AdminAudit": {"Name":"AdminAudit","Docs":"","Fields":[{"Name":"ID","Docs":"","Typewords":["int64"]},{"Name":"Time","Docs":"","Typewords":["timestamp"]},{"Name":"Admin","Docs":"","Typewords":["string"]},{"Name":"Action","Docs":"","Typewords":["string"]},{"Name":"Details","Docs":"","Typewords":["string"]}]},
+	"T2Domain": {"Name":"T2Domain","Docs":"","Fields":[{"Name":"Name","Docs":"","Typewords":["string"]},{"Name":"Unicode","Docs":"","Typewords":["string"]},{"Name":"Description","Docs":"","Typewords":["string"]},{"Name":"Disabled","Docs":"","Typewords":["bool"]},{"Name":"RejectSenders","Docs":"","Typewords":["[]","string"]},{"Name":"ClientHost","Docs":"","Typewords":["string"]}]},
+	"T2Account": {"Name":"T2Account","Docs":"","Fields":[{"Name":"Name","Docs":"","Typewords":["string"]},{"Name":"Addresses","Docs":"","Typewords":["[]","string"]},{"Name":"LoginDisabled","Docs":"","Typewords":["string"]},{"Name":"RejectSenders","Docs":"","Typewords":["[]","string"]},{"Name":"DiskUsage","Docs":"","Typewords":["int64"]},{"Name":"Quota","Docs":"","Typewords":["int64"]}]},
+	"AdminPasskeyBegin": {"Name":"AdminPasskeyBegin","Docs":"","Fields":[{"Name":"ChallengeID","Docs":"","Typewords":["string"]},{"Name":"Options","Docs":"","Typewords":["{}","any"]}]},
+	"AdminPasskey": {"Name":"AdminPasskey","Docs":"","Fields":[{"Name":"CredentialID","Docs":"","Typewords":["string"]},{"Name":"Name","Docs":"","Typewords":["string"]},{"Name":"Created","Docs":"","Typewords":["string"]},{"Name":"LastUsed","Docs":"","Typewords":["string"]}]},
 	"CSRFToken": {"Name":"CSRFToken","Docs":"","Values":null},
 	"DMARCPolicy": {"Name":"DMARCPolicy","Docs":"","Values":[{"Name":"PolicyEmpty","Value":"","Docs":""},{"Name":"PolicyNone","Value":"none","Docs":""},{"Name":"PolicyQuarantine","Value":"quarantine","Docs":""},{"Name":"PolicyReject","Value":"reject","Docs":""}]},
 	"Align": {"Name":"Align","Docs":"","Values":[{"Name":"AlignStrict","Value":"s","Docs":""},{"Name":"AlignRelaxed","Value":"r","Docs":""}]},
@@ -1401,6 +1471,13 @@ export const parser = {
 	Dynamic: (v: any) => parse("Dynamic", v) as Dynamic,
 	TLSPublicKey: (v: any) => parse("TLSPublicKey", v) as TLSPublicKey,
 	LoginAttempt: (v: any) => parse("LoginAttempt", v) as LoginAttempt,
+	AdminSelf: (v: any) => parse("AdminSelf", v) as AdminSelf,
+	AdminUserInfo: (v: any) => parse("AdminUserInfo", v) as AdminUserInfo,
+	AdminAudit: (v: any) => parse("AdminAudit", v) as AdminAudit,
+	T2Domain: (v: any) => parse("T2Domain", v) as T2Domain,
+	T2Account: (v: any) => parse("T2Account", v) as T2Account,
+	AdminPasskeyBegin: (v: any) => parse("AdminPasskeyBegin", v) as AdminPasskeyBegin,
+	AdminPasskey: (v: any) => parse("AdminPasskey", v) as AdminPasskey,
 	CSRFToken: (v: any) => parse("CSRFToken", v) as CSRFToken,
 	DMARCPolicy: (v: any) => parse("DMARCPolicy", v) as DMARCPolicy,
 	Align: (v: any) => parse("Align", v) as Align,
@@ -2355,6 +2432,294 @@ export class Client {
 		const returnTypes: string[][] = [["[]","LoginAttempt"]]
 		const params: any[] = [accountName, limit]
 		return await _sherpaCall(this.baseURL, this.authState, { ...this.options }, paramTypes, returnTypes, fn, params) as LoginAttempt[] | null
+	}
+
+	// LoginUser logs in a super admin (empty username) or delegated admin.
+	async LoginUser(loginToken: string, username: string, password: string): Promise<CSRFToken> {
+		const fn: string = "LoginUser"
+		const paramTypes: string[][] = [["string"],["string"],["string"]]
+		const returnTypes: string[][] = [["CSRFToken"]]
+		const params: any[] = [loginToken, username, password]
+		return await _sherpaCall(this.baseURL, this.authState, { ...this.options }, paramTypes, returnTypes, fn, params) as CSRFToken
+	}
+
+	// Self returns information about the logged in admin.
+	async Self(): Promise<AdminSelf> {
+		const fn: string = "Self"
+		const paramTypes: string[][] = []
+		const returnTypes: string[][] = [["AdminSelf"]]
+		const params: any[] = []
+		return await _sherpaCall(this.baseURL, this.authState, { ...this.options }, paramTypes, returnTypes, fn, params) as AdminSelf
+	}
+
+	// AdminUsers returns all delegated admins.
+	async AdminUsers(): Promise<AdminUserInfo[] | null> {
+		const fn: string = "AdminUsers"
+		const paramTypes: string[][] = []
+		const returnTypes: string[][] = [["[]","AdminUserInfo"]]
+		const params: any[] = []
+		return await _sherpaCall(this.baseURL, this.authState, { ...this.options }, paramTypes, returnTypes, fn, params) as AdminUserInfo[] | null
+	}
+
+	// AdminUserAdd adds a delegated admin with password, managing domains.
+	async AdminUserAdd(name: string, password: string, domains: string[] | null): Promise<void> {
+		const fn: string = "AdminUserAdd"
+		const paramTypes: string[][] = [["string"],["string"],["[]","string"]]
+		const returnTypes: string[][] = []
+		const params: any[] = [name, password, domains]
+		return await _sherpaCall(this.baseURL, this.authState, { ...this.options }, paramTypes, returnTypes, fn, params) as void
+	}
+
+	// AdminUserUpdate sets the domains and disabled state of a delegated admin.
+	async AdminUserUpdate(name: string, domains: string[] | null, disabled: boolean): Promise<void> {
+		const fn: string = "AdminUserUpdate"
+		const paramTypes: string[][] = [["string"],["[]","string"],["bool"]]
+		const returnTypes: string[][] = []
+		const params: any[] = [name, domains, disabled]
+		return await _sherpaCall(this.baseURL, this.authState, { ...this.options }, paramTypes, returnTypes, fn, params) as void
+	}
+
+	// AdminUserSetPassword sets a new password for a delegated admin.
+	async AdminUserSetPassword(name: string, password: string): Promise<void> {
+		const fn: string = "AdminUserSetPassword"
+		const paramTypes: string[][] = [["string"],["string"]]
+		const returnTypes: string[][] = []
+		const params: any[] = [name, password]
+		return await _sherpaCall(this.baseURL, this.authState, { ...this.options }, paramTypes, returnTypes, fn, params) as void
+	}
+
+	// AdminUserRemove removes a delegated admin. Its accounts are kept and become
+	// managed by the super admin only.
+	async AdminUserRemove(name: string): Promise<void> {
+		const fn: string = "AdminUserRemove"
+		const paramTypes: string[][] = [["string"]]
+		const returnTypes: string[][] = []
+		const params: any[] = [name]
+		return await _sherpaCall(this.baseURL, this.authState, { ...this.options }, paramTypes, returnTypes, fn, params) as void
+	}
+
+	// AccountOwners returns account name to delegated admin name, for accounts
+	// created by delegated admins.
+	async AccountOwners(): Promise<{ [key: string]: string }> {
+		const fn: string = "AccountOwners"
+		const paramTypes: string[][] = []
+		const returnTypes: string[][] = [["{}","string"]]
+		const params: any[] = []
+		return await _sherpaCall(this.baseURL, this.authState, { ...this.options }, paramTypes, returnTypes, fn, params) as { [key: string]: string }
+	}
+
+	// AccountOwnerSet assigns an account to a delegated admin, or to the super
+	// admin with an empty admin name.
+	async AccountOwnerSet(account: string, adminName: string): Promise<void> {
+		const fn: string = "AccountOwnerSet"
+		const paramTypes: string[][] = [["string"],["string"]]
+		const returnTypes: string[][] = []
+		const params: any[] = [account, adminName]
+		return await _sherpaCall(this.baseURL, this.authState, { ...this.options }, paramTypes, returnTypes, fn, params) as void
+	}
+
+	// AdminAudit returns recent admin audit log entries.
+	async AdminAudit(limit: number): Promise<AdminAudit[] | null> {
+		const fn: string = "AdminAudit"
+		const paramTypes: string[][] = [["int32"]]
+		const returnTypes: string[][] = [["[]","AdminAudit"]]
+		const params: any[] = [limit]
+		return await _sherpaCall(this.baseURL, this.authState, { ...this.options }, paramTypes, returnTypes, fn, params) as AdminAudit[] | null
+	}
+
+	// AccountRejectSendersSave sets the blocked senders (domains or addresses) for
+	// an account.
+	async AccountRejectSendersSave(account: string, senders: string[] | null): Promise<void> {
+		const fn: string = "AccountRejectSendersSave"
+		const paramTypes: string[][] = [["string"],["[]","string"]]
+		const returnTypes: string[][] = []
+		const params: any[] = [account, senders]
+		return await _sherpaCall(this.baseURL, this.authState, { ...this.options }, paramTypes, returnTypes, fn, params) as void
+	}
+
+	// DomainRejectSendersSave sets the blocked senders for all addresses of a domain.
+	async DomainRejectSendersSave(domain: string, senders: string[] | null): Promise<void> {
+		const fn: string = "DomainRejectSendersSave"
+		const paramTypes: string[][] = [["string"],["[]","string"]]
+		const returnTypes: string[][] = []
+		const params: any[] = [domain, senders]
+		return await _sherpaCall(this.baseURL, this.authState, { ...this.options }, paramTypes, returnTypes, fn, params) as void
+	}
+
+	// T2Domains returns the domains of the logged in delegated admin.
+	async T2Domains(): Promise<T2Domain[] | null> {
+		const fn: string = "T2Domains"
+		const paramTypes: string[][] = []
+		const returnTypes: string[][] = [["[]","T2Domain"]]
+		const params: any[] = []
+		return await _sherpaCall(this.baseURL, this.authState, { ...this.options }, paramTypes, returnTypes, fn, params) as T2Domain[] | null
+	}
+
+	// T2Accounts returns the accounts created by the logged in delegated admin.
+	async T2Accounts(): Promise<T2Account[] | null> {
+		const fn: string = "T2Accounts"
+		const paramTypes: string[][] = []
+		const returnTypes: string[][] = [["[]","T2Account"]]
+		const params: any[] = []
+		return await _sherpaCall(this.baseURL, this.authState, { ...this.options }, paramTypes, returnTypes, fn, params) as T2Account[] | null
+	}
+
+	// T2Account returns a single account created by the delegated admin.
+	async T2Account(account: string): Promise<T2Account> {
+		const fn: string = "T2Account"
+		const paramTypes: string[][] = [["string"]]
+		const returnTypes: string[][] = [["T2Account"]]
+		const params: any[] = [account]
+		return await _sherpaCall(this.baseURL, this.authState, { ...this.options }, paramTypes, returnTypes, fn, params) as T2Account
+	}
+
+	// T2AccountAdd creates a new account (user mailbox) with an initial address in
+	// one of the admin's domains, and a password.
+	async T2AccountAdd(account: string, address: string, password: string): Promise<T2Account> {
+		const fn: string = "T2AccountAdd"
+		const paramTypes: string[][] = [["string"],["string"],["string"]]
+		const returnTypes: string[][] = [["T2Account"]]
+		const params: any[] = [account, address, password]
+		return await _sherpaCall(this.baseURL, this.authState, { ...this.options }, paramTypes, returnTypes, fn, params) as T2Account
+	}
+
+	// T2AddressAdd adds an address (or "@domain" catchall) in one of the admin's
+	// domains to an account created by the admin.
+	async T2AddressAdd(account: string, address: string): Promise<void> {
+		const fn: string = "T2AddressAdd"
+		const paramTypes: string[][] = [["string"],["string"]]
+		const returnTypes: string[][] = []
+		const params: any[] = [account, address]
+		return await _sherpaCall(this.baseURL, this.authState, { ...this.options }, paramTypes, returnTypes, fn, params) as void
+	}
+
+	// T2AddressRemove removes an address from an account created by the admin. The
+	// last address cannot be removed.
+	async T2AddressRemove(account: string, address: string): Promise<void> {
+		const fn: string = "T2AddressRemove"
+		const paramTypes: string[][] = [["string"],["string"]]
+		const returnTypes: string[][] = []
+		const params: any[] = [account, address]
+		return await _sherpaCall(this.baseURL, this.authState, { ...this.options }, paramTypes, returnTypes, fn, params) as void
+	}
+
+	// T2SetPassword sets the password of an account created by the admin.
+	async T2SetPassword(account: string, password: string): Promise<void> {
+		const fn: string = "T2SetPassword"
+		const paramTypes: string[][] = [["string"],["string"]]
+		const returnTypes: string[][] = []
+		const params: any[] = [account, password]
+		return await _sherpaCall(this.baseURL, this.authState, { ...this.options }, paramTypes, returnTypes, fn, params) as void
+	}
+
+	// T2AccountLoginDisabledSave disables login (non-empty message) or enables it
+	// (empty message) for an account created by the admin.
+	async T2AccountLoginDisabledSave(account: string, loginDisabled: string): Promise<void> {
+		const fn: string = "T2AccountLoginDisabledSave"
+		const paramTypes: string[][] = [["string"],["string"]]
+		const returnTypes: string[][] = []
+		const params: any[] = [account, loginDisabled]
+		return await _sherpaCall(this.baseURL, this.authState, { ...this.options }, paramTypes, returnTypes, fn, params) as void
+	}
+
+	// T2AccountRejectSendersSave sets blocked senders for an account created by the
+	// admin.
+	async T2AccountRejectSendersSave(account: string, senders: string[] | null): Promise<void> {
+		const fn: string = "T2AccountRejectSendersSave"
+		const paramTypes: string[][] = [["string"],["[]","string"]]
+		const returnTypes: string[][] = []
+		const params: any[] = [account, senders]
+		return await _sherpaCall(this.baseURL, this.authState, { ...this.options }, paramTypes, returnTypes, fn, params) as void
+	}
+
+	// T2DomainRejectSendersSave sets blocked senders for all addresses in one of the
+	// admin's domains.
+	async T2DomainRejectSendersSave(domain: string, senders: string[] | null): Promise<void> {
+		const fn: string = "T2DomainRejectSendersSave"
+		const paramTypes: string[][] = [["string"],["[]","string"]]
+		const returnTypes: string[][] = []
+		const params: any[] = [domain, senders]
+		return await _sherpaCall(this.baseURL, this.authState, { ...this.options }, paramTypes, returnTypes, fn, params) as void
+	}
+
+	// T2PasswordChange changes the password of the logged in delegated admin.
+	async T2PasswordChange(current: string, password: string): Promise<void> {
+		const fn: string = "T2PasswordChange"
+		const paramTypes: string[][] = [["string"],["string"]]
+		const returnTypes: string[][] = []
+		const params: any[] = [current, password]
+		return await _sherpaCall(this.baseURL, this.authState, { ...this.options }, paramTypes, returnTypes, fn, params) as void
+	}
+
+	// T2Audit returns the recent audit log of the delegated admin.
+	async T2Audit(): Promise<AdminAudit[] | null> {
+		const fn: string = "T2Audit"
+		const paramTypes: string[][] = []
+		const returnTypes: string[][] = [["[]","AdminAudit"]]
+		const params: any[] = []
+		return await _sherpaCall(this.baseURL, this.authState, { ...this.options }, paramTypes, returnTypes, fn, params) as AdminAudit[] | null
+	}
+
+	async origin(): Promise<[string, string]> {
+		const fn: string = "origin"
+		const paramTypes: string[][] = []
+		const returnTypes: string[][] = [["string"],["string"]]
+		const params: any[] = []
+		return await _sherpaCall(this.baseURL, this.authState, { ...this.options }, paramTypes, returnTypes, fn, params) as [string, string]
+	}
+
+	// AdminPasskeyLoginBegin starts a passkey login for a delegated admin.
+	async AdminPasskeyLoginBegin(): Promise<AdminPasskeyBegin> {
+		const fn: string = "AdminPasskeyLoginBegin"
+		const paramTypes: string[][] = []
+		const returnTypes: string[][] = [["AdminPasskeyBegin"]]
+		const params: any[] = []
+		return await _sherpaCall(this.baseURL, this.authState, { ...this.options }, paramTypes, returnTypes, fn, params) as AdminPasskeyBegin
+	}
+
+	// AdminPasskeyLoginFinish verifies the passkey and creates a session.
+	async AdminPasskeyLoginFinish(challengeID: string, credentialJSON: string): Promise<CSRFToken> {
+		const fn: string = "AdminPasskeyLoginFinish"
+		const paramTypes: string[][] = [["string"],["string"]]
+		const returnTypes: string[][] = [["CSRFToken"]]
+		const params: any[] = [challengeID, credentialJSON]
+		return await _sherpaCall(this.baseURL, this.authState, { ...this.options }, paramTypes, returnTypes, fn, params) as CSRFToken
+	}
+
+	// T2PasskeyRegisterBegin starts registering a passkey for the delegated admin.
+	async T2PasskeyRegisterBegin(name: string): Promise<AdminPasskeyBegin> {
+		const fn: string = "T2PasskeyRegisterBegin"
+		const paramTypes: string[][] = [["string"]]
+		const returnTypes: string[][] = [["AdminPasskeyBegin"]]
+		const params: any[] = [name]
+		return await _sherpaCall(this.baseURL, this.authState, { ...this.options }, paramTypes, returnTypes, fn, params) as AdminPasskeyBegin
+	}
+
+	// T2PasskeyRegisterFinish stores the new passkey.
+	async T2PasskeyRegisterFinish(name: string, challengeID: string, credentialJSON: string): Promise<AdminPasskey> {
+		const fn: string = "T2PasskeyRegisterFinish"
+		const paramTypes: string[][] = [["string"],["string"],["string"]]
+		const returnTypes: string[][] = [["AdminPasskey"]]
+		const params: any[] = [name, challengeID, credentialJSON]
+		return await _sherpaCall(this.baseURL, this.authState, { ...this.options }, paramTypes, returnTypes, fn, params) as AdminPasskey
+	}
+
+	// T2Passkeys lists the passkeys of the delegated admin.
+	async T2Passkeys(): Promise<AdminPasskey[] | null> {
+		const fn: string = "T2Passkeys"
+		const paramTypes: string[][] = []
+		const returnTypes: string[][] = [["[]","AdminPasskey"]]
+		const params: any[] = []
+		return await _sherpaCall(this.baseURL, this.authState, { ...this.options }, paramTypes, returnTypes, fn, params) as AdminPasskey[] | null
+	}
+
+	// T2PasskeyRemove removes a passkey of the delegated admin.
+	async T2PasskeyRemove(credentialID: string): Promise<void> {
+		const fn: string = "T2PasskeyRemove"
+		const paramTypes: string[][] = [["string"]]
+		const returnTypes: string[][] = []
+		const params: any[] = [credentialID]
+		return await _sherpaCall(this.baseURL, this.authState, { ...this.options }, paramTypes, returnTypes, fn, params) as void
 	}
 }
 

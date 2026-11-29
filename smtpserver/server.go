@@ -2023,7 +2023,7 @@ func (c *conn) cmdRcpt(p *parser) {
 			c.recipients = append(c.recipients, recipient{fpath, nil, &rcptAlias{*alias, canonical}})
 		} else if dest.SMTPError != "" {
 			xsmtpServerErrorf(codes{dest.SMTPErrorCode, dest.SMTPErrorSecode}, "%s", dest.SMTPErrorMsg)
-		} else if !c.submission && senderDomainRejected(accountName, c.mailFrom.IPDomain.Domain) {
+		} else if !c.submission && senderBlocked(accountName, fpath.IPDomain.Domain, pathAddress(*c.mailFrom)) {
 			c.log.Info("refusing recipient for blocked sender domain", slog.Any("mailfrom", c.mailFrom), slog.Any("rcptto", fpath))
 			xsmtpUserErrorf(smtp.C550MailboxUnavail, smtp.SePol7DeliveryUnauth1, "not accepting mail from this sender")
 		} else {
@@ -3147,7 +3147,11 @@ func (c *conn) deliver(ctx context.Context, recvHdrFor func(string) string, msgW
 		}
 
 		// Blocked sender domains (MAIL FROM or From-header): refuse without storing anything.
-		if rcpt.Account != nil && senderDomainRejected(rcpt.Account.AccountName, msgFrom.Domain, c.mailFrom.IPDomain.Domain) {
+		var rcptAccountName string
+		if rcpt.Account != nil {
+			rcptAccountName = rcpt.Account.AccountName
+		}
+		if senderBlocked(rcptAccountName, rcpt.Addr.IPDomain.Domain, msgFrom, pathAddress(*c.mailFrom)) {
 			log.Info("incoming message refused for blocked sender domain", slog.Any("msgfrom", msgFrom))
 			metricDelivery.WithLabelValues("reject", "blockedsender").Inc()
 			addError(rcpt, smtp.C550MailboxUnavail, smtp.SePol7DeliveryUnauth1, true, "not accepting mail from this sender")
@@ -3735,21 +3739,28 @@ func (c *conn) deliver(ctx context.Context, recvHdrFor func(string) string, msgW
 	c.xwritecodeline(smtp.C250Completed, smtp.SeMailbox2Other0, "it is done", nil)
 }
 
-// senderDomainRejected returns whether any of the domains is (a subdomain of) a
-// domain in the account's RejectSenderDomains.
-func senderDomainRejected(accountName string, domains ...dns.Domain) bool {
-	acc, ok := mox.Conf.Account(accountName)
-	if !ok || len(acc.RejectSenderDomains) == 0 {
-		return false
-	}
-	for _, d := range domains {
-		if d.IsZero() {
-			continue
+func pathAddress(p smtp.Path) smtp.Address {
+	return smtp.Address{Localpart: p.Localpart, Domain: p.IPDomain.Domain}
+}
+
+// senderBlocked returns whether any of the sender addresses matches the
+// RejectSenders of the recipient domain, or the RejectSenders or
+// RejectSenderDomains of the account (if not empty).
+func senderBlocked(accountName string, rcptDomain dns.Domain, senders ...smtp.Address) bool {
+	var lists [][]string
+	if !rcptDomain.IsZero() {
+		if dc, ok := mox.Conf.Domain(rcptDomain); ok && len(dc.RejectSenders) > 0 {
+			lists = append(lists, dc.RejectSenders)
 		}
-		name := strings.ToLower(d.ASCII)
-		for _, b := range acc.RejectSenderDomains {
-			b = strings.ToLower(strings.Trim(strings.TrimSpace(b), "."))
-			if b != "" && (name == b || strings.HasSuffix(name, "."+b)) {
+	}
+	if accountName != "" {
+		if acc, ok := mox.Conf.Account(accountName); ok {
+			lists = append(lists, acc.RejectSenderDomains, acc.RejectSenders)
+		}
+	}
+	for _, l := range lists {
+		for _, s := range senders {
+			if mox.SenderBlockMatch(l, s) {
 				return true
 			}
 		}
